@@ -1,17 +1,18 @@
 # Progress and compatibility
 
-**2026-11-22: Milestone 002 implemented; Milestones 003 and 004 in progress.**
+**2026-12-02: Milestone 002 implemented; Milestones 003 and 004 in progress.**
 Azazel6 is not playable. See
 [current checkpoint](../milestones/003-boot-sequence.md),
 [foundation evidence](../milestones/001-project-foundation.md) and
 [next milestones](roadmap.md).
 
-The latest signed ARM64 hybrid APK executed one verified Tekken AOT function
-and 54,086,580 interpreted instructions on an x86_64 emulator with ARM64
-translation. It stopped at a strict CancelWakeup guard. An earlier fontless
-hybrid APK rendered the actual opening logo; the final package's logo rendering,
-title screen, menus and physical ARM64 behavior remain unverified. The primary
-AOT research lane has a separate missing-function boundary.
+The latest tested signed ARM64 hybrid APK executed one verified Tekken AOT
+function and interpreted uncovered code on an x86_64 emulator with ARM64
+translation. Its scoped CancelWakeup handler cleared 17 pending wakeups,
+accepted an observed call with interrupts disabled, and continued to the
+100,000-dispatch bound. An earlier fontless hybrid APK rendered the actual
+opening logo. Title, menus, gameplay and physical ARM64 behavior remain
+unverified; the primary AOT lane has a separate missing-function boundary.
 
 | Area | Status |
 | --- | --- |
@@ -49,18 +50,18 @@ AOT research lane has a separate missing-function boundary.
 | Display foundation | VERIFIED synthetic LCD phases, checked framebuffer latches and integrated interrupt/wait ordering; real startup executes four VBLANK handlers, SetMode and next-edge WaitVblankStartCB with inactive callbacks under bounded idle events; runnable guest-time accounting remains unimplemented |
 | ULUS10466 validation | VERIFIED exact local hash/ELF match |
 | Reverse-engineering tools | VERIFIED native Windows Ghidra 12.1.3 / Allegrex v21.4 headless import, 45 instruction-byte checks and advisory decompilation; reusable local evidence wrapper. REA's documented gate rejects missing separate ABI metadata; no REA execution claimed. See [workflow](../research/reverse-engineering.md) |
-| PortableKit reuse | VERIFIED pinned exact-ISO Windows hybrid AOT/interpreter build reached the Bandai Namco Games opening logo, with one measured native Tekken entry call and 73,261,212 interpreted instructions. The next strict stop is movie-player current-PTS; GE depth alias, completion and ATRAC ID-pool contracts remain unresolved. The primary runtime is unchanged. See [hybrid evidence](../research/hybrid-aot-portablekit-2026-11-21.md). |
+| PortableKit reuse | VERIFIED pinned exact-ISO Windows hybrid AOT/interpreter build reached the Bandai Namco Games opening logo, with one measured native Tekken entry call and 73,261,212 interpreted instructions. A later 250,000-dispatch run measured one AOT call and 117,411,193 interpreted instructions before strict movie-player current-PTS refusal; GE depth alias, completion and ATRAC ID-pool contracts remain unresolved. The primary runtime is unchanged. See [hybrid evidence](../research/hybrid-aot-portablekit-2026-11-21.md) and [continuation](../research/cancel-wakeup-android-2026-12-02.md). |
 | Module and imports | VERIFIED GP and 268 imports in 30 libraries |
 | Full exploratory generation | VERIFIED 1,015 local units; not fully compiled |
 | Native entry execution | VERIFIED 1,134 reviewed roots / 65,487 words. Calendar/libc time, checked virtual paths, callback targets, bounded cache writebacks, mode-zero volatile-memory try-lock, fixed system-language query, two exact-site `vi2uc.q` conversions and three scoped AV module requests execute. Guest-written callback and object vtable targets have exact source guards. Further inspected direct helpers and an object-update chain execute after the checked sibling tails. The next stop is missing direct function `0x0886546C`. One VBLANK controller read, sixteen display frames, fifteen GE lists and zero nonblack pixels. See [continuation evidence](../research/startup-vtables-2026-11-18.md#following-direct-helper-and-object-update). |
 | Exception boundaries | VERIFIED 55 generated BREAK sites retain terminal stops; no exception delivery or syscall fallback |
 | Android ARM64 build | VERIFIED framework, math, startup HLE and expanded primary entry probe compiled/linked; separate genuine hybrid APK built, signed, installed and executed under x86_64 ARM64 translation |
 | Linux execution | VERIFIED startup-object, fixed-pool, language and event-flag checkpoints passed hosted CI |
-| Android host APK | VERIFIED synthetic SDL/Vulkan probe and separate signed ARM64 genuine hybrid APK. The final hybrid packages one exact Tekken native AOT function, interpreter, ISO, FFmpeg, Vulkan and pinned fallback font. An x86_64 emulator with ARM64 translation installed and ran it: measured `native_aot_entry_calls=1`, 54,086,580 interpreted instructions and font loading, then a strict CancelWakeup stop. The earlier fontless package rendered actual opening-logo pixels. Physical ARM64 device remains untested. See [Android evidence](../research/hybrid-android-apk-2026-11-22.md). |
+| Android host APK | VERIFIED synthetic SDL/Vulkan probe and separate signed ARM64 genuine hybrid APK. The latest tested hybrid packages one exact Tekken native AOT function, interpreter, ISO, FFmpeg, Vulkan and pinned fallback font. On an x86_64 AVD with ARM64 translation it logged `native_aot_entry_calls=1`, passed an interrupt-disabled CancelWakeup call and reached its 100,000-dispatch bound. The earlier fontless package rendered actual opening-logo pixels. The Android launcher now has an original crimson mark, dark splash and condensed system text; the final icon-only refresh has not been device-tested. Physical ARM64 remains untested. See [Android continuation](../research/cancel-wakeup-android-2026-12-02.md). |
 | Host input | VERIFIED synthetic touch identity, stock coordinate and analog contracts; SDL gamepad/touch adapter compiled. Guest one-sample read consumes a VBLANK-produced pad snapshot in the native probe; game-running Android input wiring remains open. |
 | Android virtual device | VERIFIED official emulator API 37 x86_64 / 16 KiB and API 35 x86_64 / 4 KiB: APK installation, Vulkan pixels, touch, virtual controller, navigation overlays, three Home/resume cycles and 30-second advancing-frame intervals; API 35 setup limitations documented |
 | Physical Android device | BLOCKED: no physical ARM64 device/controller attached; hardware GPU/input behavior unverified |
-| Game boot/combat/graphics/audio/input | The PortableKit hybrid renders the Bandai Namco Games opening logo on Windows and a translated Android emulator. Title, menus, gameplay, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
+| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The latest tested Android APK passed its prior CancelWakeup guard but hit a bounded dispatch limit. Title, menus, gameplay, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
 | Ultrawide gameplay hooks / moveset packages | PLANNED; reference research only |
 
 Supported game-input identity is limited to the exact USA decrypted baseline.

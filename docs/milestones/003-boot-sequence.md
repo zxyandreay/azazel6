@@ -1,5 +1,12 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-02 Android continuation.** The scoped PortableKit
+CancelWakeup handler handled an exact-game call with interrupts disabled and
+the signed hybrid APK advanced to its 100,000-dispatch bound at `0x08987E80`.
+Native AOT entry execution and interpreter fallback remained measured. This
+does not establish title or menu boot. See
+[continuation evidence](../research/cancel-wakeup-android-2026-12-02.md).
+
 **VERIFIED, 2026-11-22 hybrid Android APK.** A signed ARM64 APK with the
 exact Tekken 6 USA entry function linked as native AOT ran on an x86_64
 Android emulator with ARM64 translation. Its log measured one native AOT

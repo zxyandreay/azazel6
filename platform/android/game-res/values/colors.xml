@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#101827</color>
+    <color name="ic_launcher_background">#18080C</color>
+    <color name="azazel_surface">#18080C</color>
+    <color name="azazel_crimson">#E32B38</color>
+    <color name="azazel_text">#F7EFF0</color>
 </resources>

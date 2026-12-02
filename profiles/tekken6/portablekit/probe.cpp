@@ -43,9 +43,6 @@ void counted_entry(psprecomp::CorpusRuntime& runtime, psprecomp::AllegrexContext
     std::cout << "native_aot_entry_calls=" << native_aot_entry_calls << '\n';
 #endif
     psprecomp::Tekken6Entry(runtime, ctx);
-#ifdef __ANDROID__
-    std::cout << "interpreter_instructions_after_aot=" << psprecomp::interpreter_stats().instructions << '\n';
-#endif
 }
 #endif
 std::shared_ptr<azazel6::BootstrapState> register_checked_bootstrap(psprecomp::Runtime& runtime) {
@@ -100,16 +97,25 @@ constexpr Nid nids[] = {
 #include "nid_table.inc"
 };
 void register_research_hle(portablekit::HleRegistrar& hle) {
-    hle.bind("ThreadManForUser", 0xFCCFAD26u, [](auto& runtime, auto& c) {
+    hle.bind("ThreadManForUser", 0xFCCFAD26u, [](auto&, auto& c) {
         auto& kernel = portablekit::kernel();
-        const auto* current = kernel.current_thread();
-        if (!current || current->status != portablekit::ThreadStatus::Running ||
-            !kernel.interrupts_enabled() || kernel.in_interrupt()) {
-            runtime.stop("Cancel wakeup requires a running interruptible thread");
-            return;
-        }
+        // Cancelling queued wakeups does not wait or dispatch. The PSP HLE
+        // table permits this NID with interrupts disabled and in an interrupt;
+        // keep the target/UID checks in the tested helper instead of imposing
+        // the blocking-call context guard. Kernel::finish preserves that context.
+        // Reference: PPSSPP a98c64d5f0619c2bad80b1423ab467bb18d4c4eb,
+        // Core/HLE/sceKernel.cpp and sceKernelThread.cpp.
         const auto uid = c.gpr[4] ? std::bit_cast<portablekit::SceUID>(c.gpr[4]) : kernel.current_uid();
-        kernel.finish(c, azazel6::cancel_wakeup(kernel.find_thread(uid)));
+        const auto result = azazel6::cancel_wakeup(kernel.find_thread(uid));
+        static std::uint32_t logged = 0;
+        if (logged++ < 4) {
+            std::cout << "[cancel_wakeup] caller=" << kernel.current_uid()
+                      << " target=" << uid
+                      << " interrupts=" << (kernel.interrupts_enabled() ? "on" : "off")
+                      << " in_interrupt=" << (kernel.in_interrupt() ? 1 : 0)
+                      << " result=" << psprecomp::hex32(result) << '\n';
+        }
+        kernel.finish(c, result);
     });
     // Pinned PortableKit uses this same checked SetPsmf handler for the CB
     // variant when its NID is known. Reuse its function and player state.

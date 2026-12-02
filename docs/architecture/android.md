@@ -1,10 +1,18 @@
 # Android ARM64 preparation
 
-**VERIFIED 2026-11-22:** a signed API 29+ Android ARM64 hybrid game APK now
+**VERIFIED 2026-12-02:** the hybrid app's profile-scoped CancelWakeup handler
+passed a real interrupt-disabled guest call and reached a bounded dispatch
+limit. The Android package now has an original crimson launcher mark and dark
+system theme with condensed Android text. Its native game image and PortableKit
+menu are separate from this shell styling. See
+[continuation evidence](../research/cancel-wakeup-android-2026-12-02.md).
+
+**VERIFIED 2026-11-22 checkpoint:** a signed API 29+ Android ARM64 hybrid game APK
 links one exact Tekken 6 AOT function with PortableKit's shared interpreter,
 kernel, ISO, FFmpeg and Vulkan host. It installed and executed its AOT and
-fallback paths on an x86_64 AVD with ARM64 translation. The final package
-stopped at a strict CancelWakeup guard; an earlier fontless package rendered
+fallback paths on an x86_64 AVD with ARM64 translation. That package
+stopped at a strict CancelWakeup guard, resolved in the 2026-12-02 run above;
+an earlier fontless package rendered
 the game opening logo. Physical ARM64, graphical ISO picker and title/menu
 behavior remain unverified. See [Android evidence](../research/hybrid-android-apk-2026-11-22.md)
 and [build instructions](../development/android-game.md).

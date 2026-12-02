@@ -5,18 +5,19 @@ ARM64 port of Tekken 6 for PSP.** Azazel6 recompiles reviewed Allegrex/MIPS
 functions ahead of time and uses a PSP interpreter for uncovered code. Users
 must supply compatible files from their own game copy.
 
-**Status (2026-11-22): the first genuine hybrid Android ARM64 debug APK is
+**Status (2026-12-02): the first genuine hybrid Android ARM64 debug APK is
 built and signed; Milestones 003 and 004 remain in progress. The game is not
 playable and the title screen and menus have not been reached.** The APK links
 one verified Tekken 6 USA function as ARM64 code into the shared PortableKit
 interpreter, PSP kernel, ISO, FFmpeg and Vulkan runtime. It contains no game
-files. On an x86_64 emulator with ARM64 translation, the final APK installed,
-validated the exact game input, executed that AOT function once and then
-interpreted 54,086,580 instructions. Strict HLE stopped that run at a
-CancelWakeup context guard. An earlier fontless hybrid APK rendered the actual
+files. On an x86_64 emulator with ARM64 translation, the latest tested APK
+installed, validated the exact game input, executed that AOT function once,
+and interpreted uncovered code through a 100,000-dispatch bound. A scoped
+CancelWakeup fix cleared 17 queued wakeups and also handled an observed call
+with interrupts disabled. An earlier fontless hybrid APK rendered the actual
 Bandai Namco Games opening logo on the same translated emulator. Neither run
 establishes physical ARM64 device behavior or title-screen boot. See the
-[Android checkpoint](docs/research/hybrid-android-apk-2026-11-22.md).
+[Android continuation](docs/research/cancel-wakeup-android-2026-12-02.md).
 
 ## What works
 
@@ -30,6 +31,8 @@ establishes physical ARM64 device behavior or title-screen boot. See the
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,
   FFmpeg decoding, Vulkan rendering and a pinned fallback CJK font. Its AOT
   counter and interpreter fallback ran on an ARM64-translating x86_64 emulator.
+- An original crimson launcher mark and dark Android splash theme with
+  condensed system text; game menus and artwork are unchanged.
 - A separate primary AOT research lane with bounded thread, display/VBLANK and
   GE startup contracts. It has not reached a visible game frame.
 - Tested semantic HUD aspect mathematics, with no gameplay hooks installed.
@@ -41,8 +44,8 @@ correct movie-player, ATRAC, GE and kernel behavior. Performance relative to
 PPSSPP is unmeasured. Physical Android hardware, game audio, controls, title
 screen and gameplay remain unverified.
 
-**Current limits:** the final Android run stopped at a strict
-`sceKernelCancelWakeupThread` context check; a longer Windows hybrid run reaches
+**Current limits:** the latest tested Android run reached its
+100,000-dispatch bound before title boot; a longer Windows hybrid run reaches
 the movie-player current-PTS barrier. The primary AOT lane is maintained
 separately and still stops at a missing direct function. See
 [progress](docs/project/progress.md) and the
@@ -83,6 +86,7 @@ synthetic Vulkan/input diagnostic. Its APK does not run Tekken 6.
 - [Documentation index](docs/README.md)
 - [Progress and compatibility](docs/project/progress.md)
 - [First hybrid Android APK evidence](docs/research/hybrid-android-apk-2026-11-22.md)
+- [CancelWakeup Android continuation](docs/research/cancel-wakeup-android-2026-12-02.md)
 - [Hybrid Android build instructions](docs/development/android-game.md)
 - [Roadmap](docs/project/roadmap.md)
 - [Milestone 001 evidence](docs/milestones/001-project-foundation.md)

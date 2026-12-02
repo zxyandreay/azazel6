@@ -1,6 +1,6 @@
 # Azazel6 technical knowledge base
 
-Reviewed 2026-11-22. Evidence labels apply to individual claims:
+Reviewed 2026-12-02. Evidence labels apply to individual claims:
 
 - **VERIFIED:** inspected source/bytes or reproduced execution/test in this project.
 - **DOCUMENTED:** reported by a reference project, not reproduced here.
@@ -10,11 +10,12 @@ Reviewed 2026-11-22. Evidence labels apply to individual claims:
 
 **Current checkpoint:** a signed Android ARM64 hybrid APK contains one verified
 Tekken 6 AOT function and an interpreter fallback. Its final font-bearing build
-installed and executed both paths on an ARM64-translating x86_64 emulator, then
-stopped at a strict CancelWakeup guard. An earlier hybrid APK rendered the
+installed and executed both paths on an ARM64-translating x86_64 emulator. A
+scoped CancelWakeup fix subsequently passed the prior guard and reached the
+100,000-dispatch bound. An earlier hybrid APK rendered the
 game's opening logo. Title, menus and physical ARM64 execution remain
 unverified. See [progress](project/progress.md) and
-[Android evidence](research/hybrid-android-apk-2026-11-22.md).
+[Android continuation](research/cancel-wakeup-android-2026-12-02.md).
 
 ## Project
 
@@ -59,6 +60,7 @@ unverified. See [progress](project/progress.md) and
 - [Interpreter-first bring-up comparison](research/interpreter-first-bring-up-2026-11-21.md)
 - [First PortableKit hybrid AOT checkpoint](research/hybrid-aot-portablekit-2026-11-21.md)
 - [First hybrid Android APK checkpoint](research/hybrid-android-apk-2026-11-22.md)
+- [Android CancelWakeup continuation](research/cancel-wakeup-android-2026-12-02.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)
 - [Guarded formatter jump table](research/jump-tables.md)

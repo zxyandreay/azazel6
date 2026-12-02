@@ -72,10 +72,18 @@ python tools/android_game.py --sdk "$sdk" --java-home "$env:JAVA_HOME"
 `android_game.py` requires the AOT, Vulkan, Android app and bundled FFmpeg
 settings, and refuses missing native libraries or a missing native entry/counter
 symbol. It checks AArch64/16 KiB ELF segments, packages SDL, FFmpeg and the
-pinned fallback font with their third-party notices, creates DEX/resources with SDK tools, signs with a local
-debug key, verifies the signature and 16 KiB ZIP alignment, and writes a report
+pinned fallback font with their third-party notices, creates DEX/resources
+with SDK tools, signs with a local debug key, verifies the signature and 16 KiB
+ZIP alignment, and writes a report
 next to the APK in `local/android-game/`. The report records build checks only;
 device execution and game rendering need separate runtime evidence.
+
+The game-specific Android resource overlay gives the launcher an original
+angular crimson mark, a dark burgundy window/splash background and condensed
+system text. These resources style the Android shell; they do not alter the
+game's artwork, PortableKit's in-app menu or the PSP font data. The package
+still carries the pinned Noto CJK font for legible game text. No proprietary
+Tekken logo, typeface or game asset is bundled for branding.
 
 `ffmpeg_windows_make.cmd` repairs only paths generated in the ignored FFmpeg
 build directory. Git Bash emits `/d/...` paths there; native GNU Make expects
@@ -95,3 +103,5 @@ execution. The [Android checkpoint](../research/hybrid-android-apk-2026-11-22.md
 records an actual game opening-logo frame, one native AOT entry call and
 interpreter fallback on the translated AVD. Its graphical ISO picker remains
 unverified; the test placed exact validated inputs in app-private storage.
+The [later continuation](../research/cancel-wakeup-android-2026-12-02.md)
+records the scoped CancelWakeup fix and the 100,000-dispatch Android result.

@@ -1,5 +1,12 @@
 # Milestone 004: graphics and input
 
+**VERIFIED 2026-12-02 Android shell and startup:** the hybrid APK's original
+crimson launcher/splash rendered on the translated AVD. Its guest passed the
+previous CancelWakeup guard and reached a bounded dispatch limit; this run
+did not capture a game frame. The earlier opening-logo evidence remains valid,
+and title, combat and physical ARM64 rendering remain open. See
+[continuation evidence](../research/cancel-wakeup-android-2026-12-02.md).
+
 **VERIFIED 2026-11-22 hybrid lane:** an earlier signed ARM64 hybrid Android
 APK rendered the actual Bandai Namco Games opening logo on an x86_64 AVD with
 ARM64 translation. The final font-bearing APK executed AOT and interpreter
