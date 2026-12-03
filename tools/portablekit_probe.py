@@ -24,7 +24,7 @@ def checked_source(source):
     return actual
 
 
-def probe_environment(output, build=None):
+def probe_environment(output, build=None, trace_mpeg=False):
     # Do not inherit upstream diagnostic switches, acceleration or user settings.
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith(("AZAZEL6_EVAL_", "PSPRECOMP_"))}
@@ -33,6 +33,8 @@ def probe_environment(output, build=None):
     env["AZAZEL6_EVAL_FAST_LOADING"] = "0"
     env["AZAZEL6_EVAL_LIST_STUBS"] = "1"
     env["AZAZEL6_EVAL_DATA_DIR"] = str(output)
+    if trace_mpeg:
+        env["AZAZEL6_EVAL_TRACE_MPEG"] = "1"
     env["PSPRECOMP_TRACE_ON_ERROR"] = "1"
     env["PSPRECOMP_HLE_HISTOGRAM"] = "1"
     if build is not None:
@@ -132,6 +134,7 @@ def main(argv=None):
     p.add_argument("--renderer", action="store_true", help="Build-only Vulkan renderer selection")
     p.add_argument("--aot-source", type=Path, help="Build-only local output from portablekit_aot.py")
     p.add_argument("--require-aot", action="store_true", help="Require measured native entry execution and interpreter fallback")
+    p.add_argument("--trace-mpeg", action="store_true", help="Trace movie calls in a bounded exact-ISO rendered run")
     p.add_argument("--dispatches", type=int, choices=[100000, 250000], default=100000,
                    help="Bounded visual dispatch budget; default 100000")
     args = p.parse_args(argv)
@@ -141,6 +144,8 @@ def main(argv=None):
         raise ValueError("Game rendering requires exact ISO")
     if args.require_aot and (args.action not in ("run", "render-game") or args.iso is None):
         raise ValueError("--require-aot needs a bounded exact-ISO game run")
+    if args.trace_mpeg and (args.action != "render-game" or args.iso is None):
+        raise ValueError("--trace-mpeg needs a bounded exact-ISO rendered game run")
     if args.ffmpeg != "OFF" and args.action != "build":
         raise ValueError("--ffmpeg is only valid for build")
     if args.renderer and args.action != "build":
@@ -228,7 +233,7 @@ def main(argv=None):
     if args.action == "render-game":
         capture = local_output(capture)
         command.extend(["--capture-game-frame", str(capture), "--dispatches", str(args.dispatches)])
-        env = probe_environment(output, build)
+        env = probe_environment(output, build, trace_mpeg=args.trace_mpeg)
         del env["AZAZEL6_EVAL_NO_RENDER"]
     else:
         env = probe_environment(output, build)

@@ -5,7 +5,7 @@ ARM64 port of Tekken 6 for PSP.** Azazel6 recompiles reviewed Allegrex/MIPS
 functions ahead of time and uses a PSP interpreter for uncovered code. Users
 must supply compatible files from their own game copy.
 
-**Status (2026-12-02): the first genuine hybrid Android ARM64 debug APK is
+**Status (2026-12-03): the first genuine hybrid Android ARM64 debug APK is
 built and signed; Milestones 003 and 004 remain in progress. The game is not
 playable and the title screen and menus have not been reached.** The APK links
 one verified Tekken 6 USA function as ARM64 code into the shared PortableKit
@@ -26,13 +26,16 @@ establishes physical ARM64 device behavior or title-screen boot. See the
 - Pinned Yakumo/PSPRecomp framework fetch, native builds and regression tests.
 - A verified one-function Tekken 6 AOT corpus, compiled for Windows and Android
   ARM64, with interpreter fallback in the same PortableKit runtime.
-- Exact-ISO Windows hybrid execution with one native AOT call, 73,261,212
-  interpreted instructions and a Vulkan opening-logo capture.
+- Exact-ISO Windows hybrid execution with one native AOT call. An earlier run
+  interpreted 73,261,212 instructions and captured the opening logo; a longer
+  run interpreted 117,411,193 instructions before the strict movie-player
+  current-PTS stop.
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,
   FFmpeg decoding, Vulkan rendering and a pinned fallback CJK font. Its AOT
   counter and interpreter fallback ran on an ARM64-translating x86_64 emulator.
 - An original crimson launcher mark and dark Android splash theme with
-  condensed system text; game menus and artwork are unchanged.
+  condensed system text; game menus and artwork are unchanged. The final
+  icon-only package refresh passed build checks but has not been installed.
 - A separate primary AOT research lane with bounded thread, display/VBLANK and
   GE startup contracts. It has not reached a visible game frame.
 - Tested semantic HUD aspect mathematics, with no gameplay hooks installed.
@@ -46,9 +49,10 @@ screen and gameplay remain unverified.
 
 **Current limits:** the latest tested Android run reached its
 100,000-dispatch bound before title boot; a longer Windows hybrid run reaches
-the movie-player current-PTS barrier. The primary AOT lane is maintained
-separately and still stops at a missing direct function. See
-[progress](docs/project/progress.md) and the
+the movie-player current-PTS barrier after producing video PTS 0 and 6006.
+The primary AOT lane is maintained separately and still stops at a missing
+direct function. See [progress](docs/project/progress.md),
+[movie trace](docs/research/movie-current-pts-2026-12-03.md) and the
 [Windows hybrid evidence](docs/research/hybrid-aot-portablekit-2026-11-21.md).
 
 ## Start without game files
@@ -87,6 +91,7 @@ synthetic Vulkan/input diagnostic. Its APK does not run Tekken 6.
 - [Progress and compatibility](docs/project/progress.md)
 - [First hybrid Android APK evidence](docs/research/hybrid-android-apk-2026-11-22.md)
 - [CancelWakeup Android continuation](docs/research/cancel-wakeup-android-2026-12-02.md)
+- [Movie-player current-PTS boundary](docs/research/movie-current-pts-2026-12-03.md)
 - [Hybrid Android build instructions](docs/development/android-game.md)
 - [Roadmap](docs/project/roadmap.md)
 - [Milestone 001 evidence](docs/milestones/001-project-foundation.md)

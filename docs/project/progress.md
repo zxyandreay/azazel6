@@ -1,6 +1,6 @@
 # Progress and compatibility
 
-**2026-12-02: Milestone 002 implemented; Milestones 003 and 004 in progress.**
+**2026-12-03: Milestone 002 implemented; Milestones 003 and 004 in progress.**
 Azazel6 is not playable. See
 [current checkpoint](../milestones/003-boot-sequence.md),
 [foundation evidence](../milestones/001-project-foundation.md) and
@@ -12,14 +12,16 @@ translation. Its scoped CancelWakeup handler cleared 17 pending wakeups,
 accepted an observed call with interrupts disabled, and continued to the
 100,000-dispatch bound. An earlier fontless hybrid APK rendered the actual
 opening logo. Title, menus, gameplay and physical ARM64 behavior remain
-unverified; the primary AOT lane has a separate missing-function boundary.
+unverified. A 2026-12-03 Windows movie trace confirms the decoder produced
+video PTS 0 and 6006 before the strict current-PTS import stop; the primary
+AOT lane has a separate missing-function boundary.
 
 | Area | Status |
 | --- | --- |
 | Repository source, licensing, docs, CI | Implemented |
 | Locked framework fetch | VERIFIED reproducible sparse checkout |
 | Windows framework build/regressions | VERIFIED, three suites passed |
-| Python/profile tools | VERIFIED, 109 cases passed locally, including media validation, guest execution watchdogs, exact-site VFPU lowering guards, hybrid AOT admission/counter refusals and pinned font admission |
+| Python/profile tools | VERIFIED, 109 cases passed locally on 2026-12-03, including media validation, guest execution watchdogs, exact-site VFPU lowering guards, hybrid AOT admission/counter refusals, pinned font admission and movie-trace switch isolation |
 | Semantic aspect math | VERIFIED native contracts passed |
 | Startup HLE / returning imports | VERIFIED synthetic contracts and 29 integrated native CTest suites, including exact AV module IDs and duplicate-load state |
 | Thread lifecycle | VERIFIED create/start/exit/delete and exit-status queries, copied arguments and service-boundary priority scheduling and strict-priority changes; VFPU attributes are supported at creation and by later addition/removal |
@@ -50,7 +52,7 @@ unverified; the primary AOT lane has a separate missing-function boundary.
 | Display foundation | VERIFIED synthetic LCD phases, checked framebuffer latches and integrated interrupt/wait ordering; real startup executes four VBLANK handlers, SetMode and next-edge WaitVblankStartCB with inactive callbacks under bounded idle events; runnable guest-time accounting remains unimplemented |
 | ULUS10466 validation | VERIFIED exact local hash/ELF match |
 | Reverse-engineering tools | VERIFIED native Windows Ghidra 12.1.3 / Allegrex v21.4 headless import, 45 instruction-byte checks and advisory decompilation; reusable local evidence wrapper. REA's documented gate rejects missing separate ABI metadata; no REA execution claimed. See [workflow](../research/reverse-engineering.md) |
-| PortableKit reuse | VERIFIED pinned exact-ISO Windows hybrid AOT/interpreter build reached the Bandai Namco Games opening logo, with one measured native Tekken entry call and 73,261,212 interpreted instructions. A later 250,000-dispatch run measured one AOT call and 117,411,193 interpreted instructions before strict movie-player current-PTS refusal; GE depth alias, completion and ATRAC ID-pool contracts remain unresolved. The primary runtime is unchanged. See [hybrid evidence](../research/hybrid-aot-portablekit-2026-11-21.md) and [continuation](../research/cancel-wakeup-android-2026-12-02.md). |
+| PortableKit reuse | VERIFIED pinned exact-ISO Windows hybrid AOT/interpreter build reached the Bandai Namco Games opening logo, with one measured native Tekken entry call and 73,261,212 interpreted instructions. A later 250,000-dispatch run measured one AOT call and 117,411,193 interpreted instructions before strict movie-player current-PTS refusal. A traced repeat confirmed playing status and decoded video PTS 0/6006 before that refusal; the authoritative movie state is private to pinned PortableKit. GE depth alias, completion and ATRAC ID-pool contracts remain unresolved. The primary runtime is unchanged. See [hybrid evidence](../research/hybrid-aot-portablekit-2026-11-21.md), [Android continuation](../research/cancel-wakeup-android-2026-12-02.md) and [movie trace](../research/movie-current-pts-2026-12-03.md). |
 | Module and imports | VERIFIED GP and 268 imports in 30 libraries |
 | Full exploratory generation | VERIFIED 1,015 local units; not fully compiled |
 | Native entry execution | VERIFIED 1,134 reviewed roots / 65,487 words. Calendar/libc time, checked virtual paths, callback targets, bounded cache writebacks, mode-zero volatile-memory try-lock, fixed system-language query, two exact-site `vi2uc.q` conversions and three scoped AV module requests execute. Guest-written callback and object vtable targets have exact source guards. Further inspected direct helpers and an object-update chain execute after the checked sibling tails. The next stop is missing direct function `0x0886546C`. One VBLANK controller read, sixteen display frames, fifteen GE lists and zero nonblack pixels. See [continuation evidence](../research/startup-vtables-2026-11-18.md#following-direct-helper-and-object-update). |

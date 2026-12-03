@@ -1,5 +1,12 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-03 Windows movie trace.** The bounded exact-ISO hybrid
+run decoded video with PTS 0 and 6006 before strict HLE stopped at
+`scePsmfPlayerGetCurrentPts`. One native Tekken AOT entry and interpreter
+fallback remained measured. The pinned PortableKit movie state is private;
+the generic current-PTS handler/API remains to be implemented. See
+[movie boundary](../research/movie-current-pts-2026-12-03.md).
+
 **VERIFIED, 2026-12-02 Android continuation.** The scoped PortableKit
 CancelWakeup handler handled an exact-game call with interrupts disabled and
 the signed hybrid APK advanced to its 100,000-dispatch bound at `0x08987E80`.

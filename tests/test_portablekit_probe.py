@@ -52,14 +52,20 @@ class PortableKitProbeTests(unittest.TestCase):
 
     def test_environment_drops_inherited_runtime_overrides(self):
         with patch.dict(os.environ, {'PSPRECOMP_MAX_DISPATCHES': '0', 'psprecomp_no_interpreter': '1',
-                                     'AZAZEL6_EVAL_FAST_LOADING': '1', 'AZAZEL6_EVAL_DATA_DIR': 'outside'}, clear=True):
+                                     'AZAZEL6_EVAL_FAST_LOADING': '1', 'AZAZEL6_EVAL_DATA_DIR': 'outside',
+                                     'AZAZEL6_EVAL_TRACE_MPEG': '1'}, clear=True):
             env = probe_environment(Path('local/probe'))
+            traced = probe_environment(Path('local/probe'), trace_mpeg=True)
         self.assertNotIn('PSPRECOMP_MAX_DISPATCHES', env)
         self.assertNotIn('psprecomp_no_interpreter', env)
         self.assertEqual(env['AZAZEL6_EVAL_FAST_LOADING'], '0')
         self.assertEqual(env['AZAZEL6_EVAL_STRICT_HLE'], '1')
         self.assertEqual(env['AZAZEL6_EVAL_DATA_DIR'], str(Path('local/probe')))
         self.assertEqual(env['AZAZEL6_EVAL_LIST_STUBS'], '1')
+        self.assertNotIn('AZAZEL6_EVAL_TRACE_MPEG', env)
+        self.assertEqual(traced['AZAZEL6_EVAL_TRACE_MPEG'], '1')
+        with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
+            main(['run', 'local/game/EBOOT.BIN', '--trace-mpeg'])
 
     def test_media_preflight_refuses_size_hash_and_deadline(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'local') as directory:

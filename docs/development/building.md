@@ -135,6 +135,10 @@ exact-input report and source pin. `--require-aot` fails unless the native
 entry wrapper and interpreter both execute in the bounded real-input run.
 The result JSON distinguishes the AOT counter, fallback instruction count and
 Vulkan capture. See [the measured checkpoint](../research/hybrid-aot-portablekit-2026-11-21.md).
+For a bounded movie-call trace, add `--trace-mpeg --dispatches 250000` to an
+exact-ISO `render-game` command with a fresh local output path. The switch is
+rejected for other actions; it does not make a missing import succeed. See
+[the current-PTS boundary](../research/movie-current-pts-2026-12-03.md).
 
 When invoking CTest directly on Windows, prepend
 `local/build/portablekit-vulkan/bin` to `PATH` so the pinned FFmpeg DLLs load.
