@@ -6,21 +6,21 @@ Azazel6 is not playable. See
 [foundation evidence](../milestones/001-project-foundation.md) and
 [next milestones](roadmap.md).
 
-The latest tested signed ARM64 hybrid APK executed one verified Tekken AOT
-function and interpreted uncovered code on an x86_64 emulator with ARM64
-translation. Its scoped CancelWakeup handler cleared 17 pending wakeups,
-accepted an observed call with interrupts disabled, and continued to the
-100,000-dispatch bound. The new movie-player-bridge APK also ran one native
-AOT entry with interpreter fallback on the translated emulator and stopped
-at 100,000 dispatches; its focused capture was black. An earlier fontless
+The latest tested signed ARM64 virtual-timer APK executed one verified Tekken
+AOT function and interpreted uncovered code on an x86_64 emulator with ARM64
+translation, then stopped at its 100,000-dispatch bound. Its scoped
+CancelWakeup handler also cleared 17 pending wakeups in an earlier run and
+accepted an observed call with interrupts disabled. An earlier fontless
 hybrid APK rendered the actual opening logo. Title, menus, gameplay and
 physical ARM64 behavior remain
 unverified. A shared movie-player bridge passes the former current-PTS stop
 on Windows. A later 2,000,000-dispatch run measured one native AOT call and
 986,736,297 interpreted instructions, observed movie Stop/Delete near its
 header end timestamp, then stopped at missing `ThreadManForUser::0x542AD630`.
-Its capture showed only a small loading indicator. The primary AOT lane has
-a separate missing-function boundary.
+The checked virtual-timer continuation passed that stop and captured a
+rendered character in a 3D scene after 1,348,197,924 interpreted instructions.
+It then stopped strictly at a missing ATRAC second-buffer query. The primary
+AOT lane has a separate missing-function boundary.
 
 | Area | Status |
 | --- | --- |
@@ -58,18 +58,18 @@ a separate missing-function boundary.
 | Display foundation | VERIFIED synthetic LCD phases, checked framebuffer latches and integrated interrupt/wait ordering; real startup executes four VBLANK handlers, SetMode and next-edge WaitVblankStartCB with inactive callbacks under bounded idle events; runnable guest-time accounting remains unimplemented |
 | ULUS10466 validation | VERIFIED exact local hash/ELF match |
 | Reverse-engineering tools | VERIFIED native Windows Ghidra 12.1.3 / Allegrex v21.4 headless import, 45 instruction-byte checks and advisory decompilation; reusable local evidence wrapper. REA's documented gate rejects missing separate ABI metadata; no REA execution claimed. See [workflow](../research/reverse-engineering.md) |
-| PortableKit reuse | VERIFIED pinned exact-ISO Windows hybrid AOT/interpreter build reached the Bandai Namco Games opening logo. The profile now binds current PTS to the one authoritative PortableKit movie-player state. A 2,000,000-dispatch run measured one native Tekken AOT call, 986,736,297 interpreted instructions and 10,573 successful current-PTS calls. Movie Stop/Delete occurred near the PSMF end timestamp, followed by a strict missing `ThreadManForUser::0x542AD630` import. Its capture showed only a small loading indicator. GE depth alias/completion and ATRAC ID-pool contracts remain unresolved. The primary AOT lane is unchanged. See [hybrid evidence](../research/hybrid-aot-portablekit-2026-11-21.md) and [movie continuation](../research/movie-player-bridge-2026-12-03.md). |
+| PortableKit reuse | VERIFIED pinned exact-ISO Windows hybrid AOT/interpreter build reached the Bandai Namco Games opening logo. The profile binds current PTS to the one authoritative PortableKit movie player and checked SetVTimerTime to the pinned timer state. A 2,000,000-dispatch run recorded one native Tekken AOT call and 1,348,197,924 interpreted instructions after movie teardown. Its capture rendered a character in a 3D game scene; the strict next stop was missing `sceAtracIsSecondBufferNeeded`. GE depth alias/completion and ATRAC ID-pool contracts remain unresolved. The primary AOT lane is unchanged. See [post-movie evidence](../research/post-movie-vtimer-2026-12-10.md). |
 | Module and imports | VERIFIED GP and 268 imports in 30 libraries |
 | Full exploratory generation | VERIFIED 1,015 local units; not fully compiled |
 | Native entry execution | VERIFIED 1,134 reviewed roots / 65,487 words. Calendar/libc time, checked virtual paths, callback targets, bounded cache writebacks, mode-zero volatile-memory try-lock, fixed system-language query, two exact-site `vi2uc.q` conversions and three scoped AV module requests execute. Guest-written callback and object vtable targets have exact source guards. Further inspected direct helpers and an object-update chain execute after the checked sibling tails. The next stop is missing direct function `0x0886546C`. One VBLANK controller read, sixteen display frames, fifteen GE lists and zero nonblack pixels. See [continuation evidence](../research/startup-vtables-2026-11-18.md#following-direct-helper-and-object-update). |
 | Exception boundaries | VERIFIED 55 generated BREAK sites retain terminal stops; no exception delivery or syscall fallback |
-| Android ARM64 build | VERIFIED framework, math, startup HLE and expanded primary entry probe compiled/linked; the new shared-movie-player hybrid APK built, signed, installed and executed one native AOT entry with interpreter fallback under x86_64 ARM64 translation. Current-PTS execution, new game pixels and physical ARM64 remain unverified. |
+| Android ARM64 build | VERIFIED framework, math, startup HLE and expanded primary entry probe compiled/linked; the virtual-timer hybrid APK built, signed, installed and executed one native AOT entry with interpreter fallback under x86_64 ARM64 translation. Its 100,000-dispatch bound precedes movie PTS and the Windows 3D scene. Android current-PTS execution, new game pixels and physical ARM64 remain unverified. |
 | Linux execution | VERIFIED startup-object, fixed-pool, language and event-flag checkpoints passed hosted CI |
-| Android host APK | VERIFIED synthetic SDL/Vulkan probe and separate signed ARM64 genuine hybrid APK. The latest package includes the shared movie-player PTS bridge and one exact Tekken native AOT function with interpreter, ISO, FFmpeg, Vulkan and pinned fallback font. On an x86_64 AVD with ARM64 translation it revalidated the inputs, logged `native_aot_entry_calls=1` and interpreter fallback, and reached its 100,000-dispatch bound. Its focused capture was black; the earlier fontless package rendered actual opening-logo pixels. The launcher has an original crimson mark, dark splash and condensed system text. Physical ARM64 remains untested. See [movie continuation](../research/movie-player-bridge-2026-12-03.md). |
+| Android host APK | VERIFIED synthetic SDL/Vulkan probe and separate signed ARM64 genuine hybrid APK. The latest package includes the shared movie-player PTS bridge, checked virtual-timer handler and one exact Tekken native AOT function with interpreter, ISO, FFmpeg, Vulkan and pinned fallback font. On an x86_64 AVD with ARM64 translation it revalidated the inputs, logged `native_aot_entry_calls=1` and interpreter fallback, and reached its 100,000-dispatch bound. The earlier fontless package rendered actual opening-logo pixels. The launcher has an original crimson mark, dark splash and condensed system text. Physical ARM64 remains untested. See [post-movie continuation](../research/post-movie-vtimer-2026-12-10.md). |
 | Host input | VERIFIED synthetic touch identity, stock coordinate and analog contracts; SDL gamepad/touch adapter compiled. Guest one-sample read consumes a VBLANK-produced pad snapshot in the native probe; game-running Android input wiring remains open. |
 | Android virtual device | VERIFIED official emulator API 37 x86_64 / 16 KiB and API 35 x86_64 / 4 KiB: APK installation, Vulkan pixels, touch, virtual controller, navigation overlays, three Home/resume cycles and 30-second advancing-frame intervals; API 35 setup limitations documented |
 | Physical Android device | BLOCKED: no physical ARM64 device/controller attached; hardware GPU/input behavior unverified |
-| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The new Windows bridge passes movie current-PTS calls and movie teardown, then stops at a strict missing ThreadMan import. Its capture has a small loading indicator, with no verified title frame. The latest Android APK executes AOT and interpreter code to its 100,000-dispatch bound. Menus, gameplay, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
+| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The later Windows hybrid passes movie teardown and VTimer setup, then renders a character in a 3D scene before a strict missing ATRAC query. The latest Android APK executes AOT and interpreter code to its 100,000-dispatch bound. Menus, playable gameplay, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
 | Ultrawide gameplay hooks / moveset packages | PLANNED; reference research only |
 
 Supported game-input identity is limited to the exact USA decrypted baseline.

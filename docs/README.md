@@ -9,19 +9,16 @@ Reviewed 2026-12-10. Evidence labels apply to individual claims:
 - **BLOCKED:** progress requires a named prerequisite.
 
 **Current checkpoint:** a signed Android ARM64 hybrid APK contains one verified
-Tekken 6 AOT function and an interpreter fallback. The latest tested package
-installed and executed both paths on an ARM64-translating x86_64 emulator. A
-scoped CancelWakeup fix passed the prior guard and reached the
-100,000-dispatch bound. The new movie-player-bridge package also installed and
-executed one native AOT entry with interpreter fallback on that translated
-emulator; its focused screen capture was black. An earlier hybrid APK rendered
-the game's opening logo. Title, menus and physical ARM64 execution remain unverified.
-The later Windows hybrid passes the current-PTS query from the shared movie
-player and reaches movie Stop/Delete near the PSMF end timestamp before a
-new strict ThreadMan import stop. Its capture shows only a small loading
-indicator. See
+Tekken 6 AOT function and an interpreter fallback. The latest virtual-timer
+package installed and executed both paths to a 100,000-dispatch bound on an
+ARM64-translating x86_64 emulator. An earlier hybrid APK rendered the game's
+opening logo. Title, menus and physical ARM64 execution remain unverified.
+The later Windows hybrid passes movie Stop/Delete and a checked virtual-timer
+operation, then renders a character in a 3D scene before a strict ATRAC query
+stop. This is game graphics beyond the opening logo; menus and playable
+combat remain unverified. See
 [progress](project/progress.md),
-[movie continuation](research/movie-player-bridge-2026-12-03.md) and
+[post-movie continuation](research/post-movie-vtimer-2026-12-10.md) and
 [Android continuation](research/cancel-wakeup-android-2026-12-02.md).
 
 ## Project
@@ -70,6 +67,7 @@ indicator. See
 - [Android CancelWakeup continuation](research/cancel-wakeup-android-2026-12-02.md)
 - [Movie-player current-PTS boundary](research/movie-current-pts-2026-12-03.md)
 - [Shared movie-player current-PTS continuation](research/movie-player-bridge-2026-12-03.md)
+- [Post-movie virtual timer and 3D scene](research/post-movie-vtimer-2026-12-10.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)
 - [Guarded formatter jump table](research/jump-tables.md)

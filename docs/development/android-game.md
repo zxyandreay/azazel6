@@ -111,3 +111,8 @@ signed ARM64 APK. The new APK installed on an ARM64-translating x86_64 emulator
 and executed one native AOT entry with interpreter fallback to its
 100,000-dispatch bound. Android PTS execution remains unverified. Its package
 and guest runtime results are reported separately.
+The later [virtual-timer continuation](../research/post-movie-vtimer-2026-12-10.md)
+also built, signed and upgraded on that translated emulator. It revalidated
+the exact ISO/ELF, executed one native AOT entry and interpreter fallback,
+and stopped at the same Android bound. Windows separately rendered a 3D
+character scene after movie teardown; the Android bound has not reached it.

@@ -1,5 +1,16 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-10 Windows post-movie continuation.** A checked
+`sceKernelSetVTimerTime` profile handler passed the strict ThreadMan stop.
+The exact-ISO hybrid recorded one native Tekken AOT entry and 1,348,197,924
+interpreted instructions, then captured a rendered character in a 3D scene.
+It stopped at missing `sceAtracIsSecondBufferNeeded`; this is game graphics,
+not verified title, menus or playable combat. The handler compiled into a
+signed Android ARM64 debug APK, which installed and executed one native AOT
+entry with interpreter fallback on an ARM64-translating x86_64 emulator. Its
+100,000-dispatch bound did not reach this later Windows guest state.
+See [post-movie evidence](../research/post-movie-vtimer-2026-12-10.md).
+
 **VERIFIED, 2026-12-03 Windows PTS continuation.** The profile binds
 `scePsmfPlayerGetCurrentPts` against the pinned movie player's existing state.
 The exact-ISO 1,000,000-dispatch run measured one native Tekken AOT entry,

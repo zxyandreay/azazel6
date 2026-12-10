@@ -10,15 +10,14 @@ built and signed; Milestones 003 and 004 remain in progress. The game is not
 playable and the title screen and menus have not been reached.** The APK links
 one verified Tekken 6 USA function as ARM64 code into the shared PortableKit
 interpreter, PSP kernel, ISO, FFmpeg and Vulkan runtime. It contains no game
-files. On an x86_64 emulator with ARM64 translation, the new movie-player
-bridge APK installed, validated the exact game input, executed that AOT
+files. On an x86_64 emulator with ARM64 translation, the new virtual-timer
+APK installed, validated the exact game input, executed that AOT
 function once, and interpreted uncovered code through a 100,000-dispatch
-bound. A scoped
-CancelWakeup fix cleared 17 queued wakeups and also handled an observed call
+bound. A scoped CancelWakeup fix cleared 17 queued wakeups and handled an observed call
 with interrupts disabled. An earlier fontless hybrid APK rendered the actual
 Bandai Namco Games opening logo on the same translated emulator. Neither run
 establishes physical ARM64 device behavior or title-screen boot. See the
-[Android continuation](docs/research/cancel-wakeup-android-2026-12-02.md).
+[latest hybrid continuation](docs/research/post-movie-vtimer-2026-12-10.md).
 
 ## What works
 
@@ -31,13 +30,14 @@ establishes physical ARM64 device behavior or title-screen boot. See the
   captured the opening logo. A shared movie-player PTS bridge passed the
   prior strict import stop; a later run measured 986,736,297 interpreted
   instructions and 10,573 current-PTS calls, then observed movie Stop/Delete
-  near the PSMF end timestamp. It stopped at a new strict ThreadMan import.
-  Its final capture showed only a small loading indicator, not a menu.
+  near the PSMF end timestamp. A checked virtual-timer continuation passed the
+  next strict stop and rendered a character in a 3D game scene. It then stopped
+  at a missing ATRAC query, before verified menus or combat.
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,
   FFmpeg decoding, Vulkan rendering and a pinned fallback CJK font. The new
-  movie-player-bridge APK's AOT counter and interpreter fallback ran on an
-  ARM64-translating x86_64 emulator. Its focused screen capture was black;
-  Android current-PTS execution is still unverified.
+  virtual-timer APK's AOT counter and interpreter fallback ran on an
+  ARM64-translating x86_64 emulator. Its 100,000-dispatch bound precedes the
+  Windows post-movie 3D scene; Android current-PTS execution is still unverified.
 - An original crimson launcher mark and dark Android splash theme with
   condensed system text; game menus and artwork are unchanged.
 - A separate primary AOT research lane with bounded thread, display/VBLANK and
@@ -53,11 +53,11 @@ screen and gameplay remain unverified.
 
 **Current limits:** the latest tested Android run reached its
 100,000-dispatch bound before title boot; the longer Windows hybrid run passes
-the movie-player current-PTS query and stops at missing
-`ThreadManForUser::0x542AD630` after movie teardown.
+movie teardown and virtual-timer setup, renders a 3D character scene, then
+stops at missing `sceAtrac3plus::0xECA32A99`.
 The primary AOT lane is maintained separately and still stops at a missing
 direct function. See [progress](docs/project/progress.md) and the
-[shared movie-player continuation](docs/research/movie-player-bridge-2026-12-03.md).
+[post-movie continuation](docs/research/post-movie-vtimer-2026-12-10.md).
 
 ## Start without game files
 
@@ -97,6 +97,7 @@ synthetic Vulkan/input diagnostic. Its APK does not run Tekken 6.
 - [CancelWakeup Android continuation](docs/research/cancel-wakeup-android-2026-12-02.md)
 - [Movie-player current-PTS boundary](docs/research/movie-current-pts-2026-12-03.md)
 - [Shared movie-player continuation](docs/research/movie-player-bridge-2026-12-03.md)
+- [Post-movie 3D scene and ATRAC boundary](docs/research/post-movie-vtimer-2026-12-10.md)
 - [Hybrid Android build instructions](docs/development/android-game.md)
 - [Roadmap](docs/project/roadmap.md)
 - [Milestone 001 evidence](docs/milestones/001-project-foundation.md)

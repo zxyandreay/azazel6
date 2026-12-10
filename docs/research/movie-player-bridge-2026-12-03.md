@@ -1,5 +1,9 @@
 # Shared movie-player current-PTS continuation
 
+**Later continuation:** the checked virtual-timer handler passed this
+document's next strict stop and produced a 3D character scene. See
+[post-movie virtual-timer evidence](post-movie-vtimer-2026-12-10.md).
+
 **VERIFIED Windows execution, updated 2026-12-10:** the exact-ISO hybrid moved past
 `scePsmfPlayerGetCurrentPts` (`0x3ED62233`) using the existing pinned
 PortableKit `Player` table. One Tekken 6 entry function still executed as

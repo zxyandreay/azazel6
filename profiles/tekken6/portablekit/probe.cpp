@@ -8,6 +8,7 @@
 #include "azazel6/bootstrap.hpp"
 #include "azazel6/clock_conversion.hpp"
 #include "azazel6/media.hpp"
+#include "azazel6/vtimer_time.hpp"
 #include "cancel_wakeup.hpp"
 #include "hle/hle_common.hpp"
 #include "install/executable_preparation.hpp"
@@ -117,6 +118,26 @@ void register_research_hle(portablekit::HleRegistrar& hle) {
                       << " interrupts=" << (kernel.interrupts_enabled() ? "on" : "off")
                       << " in_interrupt=" << (kernel.in_interrupt() ? 1 : 0)
                       << " result=" << psprecomp::hex32(result) << '\n';
+        }
+        kernel.finish(c, result);
+    });
+    // PSPSDK's 0x542AD630 is an in/out SceKernelSysClock operation. Use the
+    // pinned kernel's VTimer object and virtual clock; never create a second
+    // timer or return a guessed success value.
+    static_assert(azazel6::vtimer_time::kUnknownVtid == portablekit::error::kUnknownVtid);
+    static_assert(azazel6::vtimer_time::kIllegalArgument == portablekit::error::kIllegalArgument);
+    hle.bind("ThreadManForUser", 0x542AD630u, [](auto& rt, auto& c) {
+        auto& kernel = portablekit::kernel();
+        const auto uid = std::bit_cast<portablekit::SceUID>(c.gpr[4]);
+        const auto found = kernel.vtimers.find(uid);
+        auto* timer = found == kernel.vtimers.end() ? nullptr : &found->second;
+        const auto result = azazel6::vtimer_time::set_time(rt.memory(), timer, kernel.now_us(), c.gpr[5]);
+        static std::uint32_t logged = 0;
+        if (logged++ < 8u) {
+            std::cout << "[set_vtimer_time] uid=" << uid
+                      << " result=" << psprecomp::hex32(result);
+            if (result == 0u) std::cout << " new_us=" << timer->accumulated_us;
+            std::cout << '\n';
         }
         kernel.finish(c, result);
     });
