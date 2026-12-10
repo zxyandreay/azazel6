@@ -13,12 +13,12 @@ Tekken 6 AOT function and an interpreter fallback. The latest virtual-timer
 package installed and executed both paths to a 100,000-dispatch bound on an
 ARM64-translating x86_64 emulator. An earlier hybrid APK rendered the game's
 opening logo. Title, menus and physical ARM64 execution remain unverified.
-The later Windows hybrid passes movie Stop/Delete and a checked virtual-timer
-operation, then renders a character in a 3D scene before a strict ATRAC query
-stop. This is game graphics beyond the opening logo; menus and playable
-combat remain unverified. See
+The later Windows hybrid passes movie Stop/Delete, a checked virtual-timer
+operation and an ATRAC second-buffer query. It renders a character scene,
+then a different character and stage with `GAME OVER` text before its
+2,000,000-dispatch limit. Menus and playable combat remain unverified. See
 [progress](project/progress.md),
-[post-movie continuation](research/post-movie-vtimer-2026-12-10.md) and
+[ATRAC continuation](research/post-movie-atrac-query-2026-12-10.md) and
 [Android continuation](research/cancel-wakeup-android-2026-12-02.md).
 
 ## Project
@@ -68,6 +68,7 @@ combat remain unverified. See
 - [Movie-player current-PTS boundary](research/movie-current-pts-2026-12-03.md)
 - [Shared movie-player current-PTS continuation](research/movie-player-bridge-2026-12-03.md)
 - [Post-movie virtual timer and 3D scene](research/post-movie-vtimer-2026-12-10.md)
+- [ATRAC second-buffer query and later 3D scene](research/post-movie-atrac-query-2026-12-10.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)
 - [Guarded formatter jump table](research/jump-tables.md)

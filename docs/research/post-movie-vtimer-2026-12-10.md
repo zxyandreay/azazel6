@@ -1,5 +1,9 @@
 # Post-movie virtual-timer continuation
 
+**Later continuation:** the profile ATRAC second-buffer bridge passed this
+document's strict audio stop and captured a later `GAME OVER` scene. See
+[ATRAC continuation](post-movie-atrac-query-2026-12-10.md).
+
 **VERIFIED Windows exact-ISO hybrid execution, 2026-12-10.** The profile's
 checked `sceKernelSetVTimerTime` (`ThreadManForUser::0x542AD630`) handler passed
 the previous strict stop. It uses the pinned PortableKit `VTimer` object and

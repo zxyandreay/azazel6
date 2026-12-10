@@ -116,3 +116,7 @@ also built, signed and upgraded on that translated emulator. It revalidated
 the exact ISO/ELF, executed one native AOT entry and interpreter fallback,
 and stopped at the same Android bound. Windows separately rendered a 3D
 character scene after movie teardown; the Android bound has not reached it.
+The later [ATRAC query bridge](../research/post-movie-atrac-query-2026-12-10.md)
+compiled into ARM64 and was packaged in a signed local debug APK. That package
+has build checks only; its guest runtime and game rendering have not been
+tested on Android.

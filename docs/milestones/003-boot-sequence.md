@@ -1,5 +1,15 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-10 Windows ATRAC continuation.** The profile queries the
+pinned ATRAC ID table for `sceAtracIsSecondBufferNeeded`. The exact-ISO hybrid
+observed loaded ID 0, passed the former strict audio stop, recorded one native
+AOT entry plus 1,351,376,128 interpreted instructions, and reached its
+2,000,000-dispatch bound. A later 3D capture showed `GAME OVER` over a
+different character and stage. The Android ARM64 bridge compiled and a
+signed APK passed package checks, but that package has not been device tested.
+Title, menus and interactive combat remain open. See
+[ATRAC continuation](../research/post-movie-atrac-query-2026-12-10.md).
+
 **VERIFIED, 2026-12-10 Windows post-movie continuation.** A checked
 `sceKernelSetVTimerTime` profile handler passed the strict ThreadMan stop.
 The exact-ISO hybrid recorded one native Tekken AOT entry and 1,348,197,924

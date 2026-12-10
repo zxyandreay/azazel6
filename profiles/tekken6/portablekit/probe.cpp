@@ -33,6 +33,7 @@ void Tekken6Entry(CorpusRuntime&, AllegrexContext&);
 #endif
 namespace portablekit {
 void register_azazel6_psmf_pts(HleRegistrar&);
+void register_azazel6_atrac_second_buffer(HleRegistrar&);
 }
 
 namespace {
@@ -146,6 +147,7 @@ void register_research_hle(portablekit::HleRegistrar& hle) {
     if (auto set = hle.bound_function("scePsmfPlayer", 0x3D6D25A9u))
         hle.bind("scePsmfPlayer", 0x58B83577u, std::move(set));
     portablekit::register_azazel6_psmf_pts(hle);
+    portablekit::register_azazel6_atrac_second_buffer(hle);
 }
 }
 namespace portablekit {

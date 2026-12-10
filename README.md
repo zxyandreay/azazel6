@@ -31,8 +31,10 @@ establishes physical ARM64 device behavior or title-screen boot. See the
   prior strict import stop; a later run measured 986,736,297 interpreted
   instructions and 10,573 current-PTS calls, then observed movie Stop/Delete
   near the PSMF end timestamp. A checked virtual-timer continuation passed the
-  next strict stop and rendered a character in a 3D game scene. It then stopped
-  at a missing ATRAC query, before verified menus or combat.
+  next strict stop and rendered a character in a 3D game scene. A shared ATRAC
+  query bridge then passed the sound-thread stop; a later capture showed a
+  different character and stage with `GAME OVER` text. Menus and interactive
+  combat remain unverified.
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,
   FFmpeg decoding, Vulkan rendering and a pinned fallback CJK font. The new
   virtual-timer APK's AOT counter and interpreter fallback ran on an
@@ -52,12 +54,12 @@ PPSSPP is unmeasured. Physical Android hardware, game audio, controls, title
 screen and gameplay remain unverified.
 
 **Current limits:** the latest tested Android run reached its
-100,000-dispatch bound before title boot; the longer Windows hybrid run passes
-movie teardown and virtual-timer setup, renders a 3D character scene, then
-stops at missing `sceAtrac3plus::0xECA32A99`.
+100,000-dispatch bound before title boot. The longer Windows hybrid passes
+movie teardown, virtual-timer setup and the ATRAC second-buffer query, then
+stops at a 2,000,000-dispatch limit with a 3D `GAME OVER` scene.
 The primary AOT lane is maintained separately and still stops at a missing
 direct function. See [progress](docs/project/progress.md) and the
-[post-movie continuation](docs/research/post-movie-vtimer-2026-12-10.md).
+[ATRAC continuation](docs/research/post-movie-atrac-query-2026-12-10.md).
 
 ## Start without game files
 
@@ -98,6 +100,7 @@ synthetic Vulkan/input diagnostic. Its APK does not run Tekken 6.
 - [Movie-player current-PTS boundary](docs/research/movie-current-pts-2026-12-03.md)
 - [Shared movie-player continuation](docs/research/movie-player-bridge-2026-12-03.md)
 - [Post-movie 3D scene and ATRAC boundary](docs/research/post-movie-vtimer-2026-12-10.md)
+- [ATRAC query and later 3D scene](docs/research/post-movie-atrac-query-2026-12-10.md)
 - [Hybrid Android build instructions](docs/development/android-game.md)
 - [Roadmap](docs/project/roadmap.md)
 - [Milestone 001 evidence](docs/milestones/001-project-foundation.md)
