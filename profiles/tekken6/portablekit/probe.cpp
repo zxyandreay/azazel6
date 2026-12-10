@@ -30,6 +30,9 @@ namespace psprecomp {
 void Tekken6Entry(CorpusRuntime&, AllegrexContext&);
 }
 #endif
+namespace portablekit {
+void register_azazel6_psmf_pts(HleRegistrar&);
+}
 
 namespace {
 constexpr std::string_view media_sha = "45e9eaa105afda7c44204909e7fa22321236c89158bd7d26b52aba2f2e0794c8";
@@ -121,6 +124,7 @@ void register_research_hle(portablekit::HleRegistrar& hle) {
     // variant when its NID is known. Reuse its function and player state.
     if (auto set = hle.bound_function("scePsmfPlayer", 0x3D6D25A9u))
         hle.bind("scePsmfPlayer", 0x58B83577u, std::move(set));
+    portablekit::register_azazel6_psmf_pts(hle);
 }
 }
 namespace portablekit {
@@ -191,7 +195,8 @@ int main(int argc, char** argv) {
         }
         const bool capture_game = argc == 11 && std::string_view(argv[7]) == "--capture-game-frame" &&
             std::string_view(argv[9]) == "--dispatches" &&
-            (std::string_view(argv[10]) == "100000" || std::string_view(argv[10]) == "250000");
+            (std::string_view(argv[10]) == "100000" || std::string_view(argv[10]) == "250000" ||
+             std::string_view(argv[10]) == "1000000" || std::string_view(argv[10]) == "2000000");
         const bool media_run = (argc == 7 || capture_game) && std::string_view(argv[3]) == "--iso" &&
             std::string_view(argv[5]) == "--media-gate" && std::string_view(argv[6]) == "stdin";
         if ((argc != 3 && argc != 4 && !media_run) ||
@@ -240,7 +245,10 @@ int main(int argc, char** argv) {
         if (capture_game) throw psprecomp::Error("Game rendering requires an explicit Vulkan build");
 #endif
         const auto bootstrap = register_checked_bootstrap(rt);
-        const auto dispatch_limit = capture_game && std::string_view(argv[10]) == "250000" ? 250000u : 100000u;
+        std::uint32_t dispatch_limit = 100000u;
+        if (capture_game && std::string_view(argv[10]) == "250000") dispatch_limit = 250000u;
+        if (capture_game && std::string_view(argv[10]) == "1000000") dispatch_limit = 1000000u;
+        if (capture_game && std::string_view(argv[10]) == "2000000") dispatch_limit = 2000000u;
         std::cout << "dispatch_limit=" << dispatch_limit << '\n';
         rt.run(elf.runtime_entry(0), dispatch_limit);
         const auto interpreted = psprecomp::interpreter_stats();

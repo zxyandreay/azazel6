@@ -1,5 +1,21 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-03 Windows PTS continuation.** The profile binds
+`scePsmfPlayerGetCurrentPts` against the pinned movie player's existing state.
+The exact-ISO 1,000,000-dispatch run measured one native Tekken AOT entry,
+620,729,112 interpreted instructions and 6,158 successful current-PTS calls.
+It stopped at its bound with a black capture before title boot. The Android
+ARM64 APK containing this bridge built, signed, installed and ran one native
+AOT entry plus interpreter fallback on an ARM64-translating x86_64 emulator.
+The Android run reached its 100,000-dispatch bound before the PTS path;
+physical ARM64 and title boot remain unverified. A later two-million-dispatch
+Windows run observed movie Stop/Delete near the PSMF end timestamp and then
+stopped at missing `ThreadManForUser::0x542AD630`. Its 649 nonblack pixels
+formed only a small loading indicator. An earlier Windows launch stalled on
+a missing FFmpeg DLL dialog; the profile build now stages the pinned DLLs
+beside the executable. See
+[movie continuation](../research/movie-player-bridge-2026-12-03.md).
+
 **VERIFIED, 2026-12-03 Windows movie trace.** The bounded exact-ISO hybrid
 run decoded video with PTS 0 and 6006 before strict HLE stopped at
 `scePsmfPlayerGetCurrentPts`. One native Tekken AOT entry and interpreter

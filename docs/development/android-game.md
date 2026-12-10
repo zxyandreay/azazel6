@@ -105,3 +105,9 @@ interpreter fallback on the translated AVD. Its graphical ISO picker remains
 unverified; the test placed exact validated inputs in app-private storage.
 The [later continuation](../research/cancel-wakeup-android-2026-12-02.md)
 records the scoped CancelWakeup fix and the 100,000-dispatch Android result.
+The [shared movie-player bridge](../research/movie-player-bridge-2026-12-03.md)
+passes current PTS in bounded Windows game execution and builds into a new
+signed ARM64 APK. The new APK installed on an ARM64-translating x86_64 emulator
+and executed one native AOT entry with interpreter fallback to its
+100,000-dispatch bound. Android PTS execution remains unverified. Its package
+and guest runtime results are reported separately.

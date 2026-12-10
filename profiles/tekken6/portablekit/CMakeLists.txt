@@ -66,6 +66,46 @@ if(ANDROID AND (NOT PORTABLEKIT_ANDROID_APP OR NOT aot_sources OR
 endif()
 portablekit_add_game(azazel6_portablekit_probe ${aot_options} PROFILE_DIR "${CMAKE_CURRENT_SOURCE_DIR}"
     HOST_MAIN_NAME unused_portablekit_main SOURCES probe.cpp ge_contracts.cpp renderer_contracts.cpp ${aot_sources})
+# Include the pinned movie-player TU exactly once in a profile bridge so its
+# private Player table remains the sole owner of movie state. Fail if upstream
+# changes its source layout; the checkout itself remains clean and read-only.
+set(psmf_source "${AZAZEL6_PORTABLEKIT_SOURCE}/host/hle/hle_psmfplayer.cpp")
+get_filename_component(psmf_source "${psmf_source}" REALPATH)
+get_target_property(probe_sources azazel6_portablekit_probe SOURCES)
+set(psmf_source_index -1)
+set(psmf_source_count 0)
+set(source_index 0)
+foreach(candidate IN LISTS probe_sources)
+    if(candidate MATCHES "hle_psmfplayer\\.cpp$")
+        get_filename_component(candidate_real "${candidate}" REALPATH)
+        if(candidate_real STREQUAL psmf_source)
+            set(psmf_source_index ${source_index})
+            math(EXPR psmf_source_count "${psmf_source_count} + 1")
+        endif()
+    endif()
+    math(EXPR source_index "${source_index} + 1")
+endforeach()
+if(NOT psmf_source_count EQUAL 1)
+    message(FATAL_ERROR "Expected exactly one pinned PortableKit movie-player source in game target")
+endif()
+list(REMOVE_AT probe_sources ${psmf_source_index})
+list(APPEND probe_sources "${CMAKE_CURRENT_SOURCE_DIR}/psmf_player_bridge.cpp")
+set_property(TARGET azazel6_portablekit_probe PROPERTY SOURCES "${probe_sources}")
+# The pinned Windows FFmpeg package places DLLs in bin/, while the Visual
+# Studio generator places the executable in bin/Release/. Keep the exact
+# runtime DLLs beside this probe so launching it never depends on PATH.
+if(WIN32 AND AZAZEL6_PORTABLEKIT_FFMPEG STREQUAL "bundled")
+    foreach(dll IN ITEMS avcodec-61.dll avutil-59.dll swresample-5.dll)
+        set(source_dll "${CMAKE_BINARY_DIR}/bin/${dll}")
+        if(NOT EXISTS "${source_dll}")
+            message(FATAL_ERROR "Pinned PortableKit FFmpeg DLL missing: ${source_dll}")
+        endif()
+        add_custom_command(TARGET azazel6_portablekit_probe POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${source_dll}" "$<TARGET_FILE_DIR:azazel6_portablekit_probe>/${dll}"
+            VERBATIM)
+    endforeach()
+endif()
 if(aot_sources)
     target_compile_definitions(azazel6_portablekit_probe PRIVATE AZAZEL6_ENTRY_AOT=1)
 endif()
@@ -96,3 +136,7 @@ target_include_directories(azazel6_portablekit_wakeup_tests PRIVATE
     "${AZAZEL6_PORTABLEKIT_SOURCE}/host" "${AZAZEL6_PORTABLEKIT_SOURCE}/include")
 target_link_libraries(azazel6_portablekit_wakeup_tests PRIVATE psprecomp_core)
 add_test(NAME portablekit_wakeup_compatibility COMMAND azazel6_portablekit_wakeup_tests)
+add_executable(azazel6_portablekit_psmf_pts_tests psmf_pts_test.cpp)
+target_compile_features(azazel6_portablekit_psmf_pts_tests PRIVATE cxx_std_20)
+target_include_directories(azazel6_portablekit_psmf_pts_tests PRIVATE "${AZAZEL6_ROOT}/profiles/tekken6/include")
+add_test(NAME portablekit_psmf_pts_compatibility COMMAND azazel6_portablekit_psmf_pts_tests)

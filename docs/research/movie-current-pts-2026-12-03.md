@@ -1,5 +1,8 @@
 # Movie-player current-PTS boundary
 
+**Later continuation:** the profile bridge passed this import in bounded
+Windows game execution. See [shared movie-player continuation](movie-player-bridge-2026-12-03.md).
+
 **VERIFIED, 2026-12-03:** a bounded exact-ISO Windows hybrid run reached
 `scePsmfPlayerGetCurrentPts` (`0x3ED62233`) after the pinned PortableKit movie
 player had opened and started the game's `opening.pmf`. One verified Tekken

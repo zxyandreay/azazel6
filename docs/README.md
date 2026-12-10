@@ -1,6 +1,6 @@
 # Azazel6 technical knowledge base
 
-Reviewed 2026-12-03. Evidence labels apply to individual claims:
+Reviewed 2026-12-10. Evidence labels apply to individual claims:
 
 - **VERIFIED:** inspected source/bytes or reproduced execution/test in this project.
 - **DOCUMENTED:** reported by a reference project, not reproduced here.
@@ -12,12 +12,16 @@ Reviewed 2026-12-03. Evidence labels apply to individual claims:
 Tekken 6 AOT function and an interpreter fallback. The latest tested package
 installed and executed both paths on an ARM64-translating x86_64 emulator. A
 scoped CancelWakeup fix passed the prior guard and reached the
-100,000-dispatch bound. The final icon-only package refresh has passed build
-checks but has not been installed. An earlier hybrid APK rendered the game's
-opening logo. Title, menus and physical ARM64 execution remain unverified.
-The later Windows hybrid movie trace stops at an unimplemented current-PTS
-query after decoded video frames. See [progress](project/progress.md),
-[movie trace](research/movie-current-pts-2026-12-03.md) and
+100,000-dispatch bound. The new movie-player-bridge package also installed and
+executed one native AOT entry with interpreter fallback on that translated
+emulator; its focused screen capture was black. An earlier hybrid APK rendered
+the game's opening logo. Title, menus and physical ARM64 execution remain unverified.
+The later Windows hybrid passes the current-PTS query from the shared movie
+player and reaches movie Stop/Delete near the PSMF end timestamp before a
+new strict ThreadMan import stop. Its capture shows only a small loading
+indicator. See
+[progress](project/progress.md),
+[movie continuation](research/movie-player-bridge-2026-12-03.md) and
 [Android continuation](research/cancel-wakeup-android-2026-12-02.md).
 
 ## Project
@@ -65,6 +69,7 @@ query after decoded video frames. See [progress](project/progress.md),
 - [First hybrid Android APK checkpoint](research/hybrid-android-apk-2026-11-22.md)
 - [Android CancelWakeup continuation](research/cancel-wakeup-android-2026-12-02.md)
 - [Movie-player current-PTS boundary](research/movie-current-pts-2026-12-03.md)
+- [Shared movie-player current-PTS continuation](research/movie-player-bridge-2026-12-03.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)
 - [Guarded formatter jump table](research/jump-tables.md)

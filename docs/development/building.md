@@ -135,14 +135,21 @@ exact-input report and source pin. `--require-aot` fails unless the native
 entry wrapper and interpreter both execute in the bounded real-input run.
 The result JSON distinguishes the AOT counter, fallback instruction count and
 Vulkan capture. See [the measured checkpoint](../research/hybrid-aot-portablekit-2026-11-21.md).
-For a bounded movie-call trace, add `--trace-mpeg --dispatches 250000` to an
+For a bounded movie-call trace, add `--trace-mpeg --dispatches 250000`,
+`--trace-mpeg --dispatches 1000000`, or
+`--trace-mpeg --dispatches 2000000` to an
 exact-ISO `render-game` command with a fresh local output path. The switch is
-rejected for other actions; it does not make a missing import succeed. See
-[the current-PTS boundary](../research/movie-current-pts-2026-12-03.md).
+rejected for other actions. The larger options have 120- and 240-second host
+execution deadlines, respectively. The first attempt stalled before the
+media-validation marker because the Windows FFmpeg DLLs were only in `bin/`.
+The profile build now copies the pinned DLLs beside the executable. See
+[the shared current-PTS continuation](../research/movie-player-bridge-2026-12-03.md).
 
-When invoking CTest directly on Windows, prepend
-`local/build/portablekit-vulkan/bin` to `PATH` so the pinned FFmpeg DLLs load.
-The build wrapper sets this path for its own CTest run.
+The Windows bundled FFmpeg probe keeps `avcodec-61.dll`, `avutil-59.dll` and
+`swresample-5.dll` beside `bin/Release/azazel6_portablekit_probe.exe` after
+each build. No `avcodec-59.dll` is used by the pinned FFmpeg 7.1.5 build. If a
+DLL dialog appears, rebuild the target and verify these three files beside
+the executable. The build wrapper also sets the runtime path for CTest.
 
 ## Android cross-compilation
 
