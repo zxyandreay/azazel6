@@ -120,3 +120,9 @@ The later [ATRAC query bridge](../research/post-movie-atrac-query-2026-12-10.md)
 compiled into ARM64 and was packaged in a signed local debug APK. That package
 has build checks only; its guest runtime and game rendering have not been
 tested on Android.
+The newer [timer-stop continuation](../research/post-game-over-vtimer-stop-2026-12-12.md)
+also compiled and packaged. It installed and ran on a 3 GiB API 37 x86_64 AVD
+with ARM64 translation, revalidated the exact inputs, logged one native AOT
+call and interpreter fallback, then reached the Android 100,000-dispatch
+guard. A default 2 GiB AVD launch was killed for memory pressure before game
+counters appeared. Neither run reached the timer stop or Windows 3D scene.

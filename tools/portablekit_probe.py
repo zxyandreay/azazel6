@@ -135,7 +135,7 @@ def main(argv=None):
     p.add_argument("--aot-source", type=Path, help="Build-only local output from portablekit_aot.py")
     p.add_argument("--require-aot", action="store_true", help="Require measured native entry execution and interpreter fallback")
     p.add_argument("--trace-mpeg", action="store_true", help="Trace movie calls in a bounded exact-ISO rendered run")
-    p.add_argument("--dispatches", type=int, choices=[100000, 250000, 1000000, 2000000], default=100000,
+    p.add_argument("--dispatches", type=int, choices=[100000, 250000, 1000000, 2000000, 3000000], default=100000,
                    help="Bounded visual dispatch budget; default 100000")
     args = p.parse_args(argv)
     if args.iso is not None and args.action not in ("run", "render-game"):
@@ -222,7 +222,8 @@ def main(argv=None):
                          if args.action == "render-game" else
                          "UNVERIFIED upstream compatibility experiment, not native AOT milestone evidence"),
               "portablekit_revision": revision,
-              "timeout_seconds": (240 if args.dispatches == 2000000 else
+              "timeout_seconds": (360 if args.dispatches == 3000000 else
+                                  240 if args.dispatches == 2000000 else
                                   120 if args.dispatches == 1000000 else 30) if args.action == "render-game" else 15,
               "max_dispatches": args.dispatches if args.action == "render-game" else 100000,
               "status": "failed"}

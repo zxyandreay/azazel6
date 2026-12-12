@@ -5,19 +5,19 @@ ARM64 port of Tekken 6 for PSP.** Azazel6 recompiles reviewed Allegrex/MIPS
 functions ahead of time and uses a PSP interpreter for uncovered code. Users
 must supply compatible files from their own game copy.
 
-**Status (2026-12-10): the genuine hybrid Android ARM64 debug APK is
+**Status (2026-12-12): the genuine hybrid Android ARM64 debug APK is
 built and signed; Milestones 003 and 004 remain in progress. The game is not
 playable and the title screen and menus have not been reached.** The APK links
 one verified Tekken 6 USA function as ARM64 code into the shared PortableKit
 interpreter, PSP kernel, ISO, FFmpeg and Vulkan runtime. It contains no game
-files. On an x86_64 emulator with ARM64 translation, the new virtual-timer
-APK installed, validated the exact game input, executed that AOT
+files. On an x86_64 emulator with ARM64 translation and 3 GiB guest RAM, the
+new timer-stop APK installed, validated the exact game input, executed that AOT
 function once, and interpreted uncovered code through a 100,000-dispatch
 bound. A scoped CancelWakeup fix cleared 17 queued wakeups and handled an observed call
 with interrupts disabled. An earlier fontless hybrid APK rendered the actual
 Bandai Namco Games opening logo on the same translated emulator. Neither run
 establishes physical ARM64 device behavior or title-screen boot. See the
-[latest hybrid continuation](docs/research/post-movie-vtimer-2026-12-10.md).
+[latest hybrid continuation](docs/research/post-game-over-vtimer-stop-2026-12-12.md).
 
 ## What works
 
@@ -32,12 +32,14 @@ establishes physical ARM64 device behavior or title-screen boot. See the
   instructions and 10,573 current-PTS calls, then observed movie Stop/Delete
   near the PSMF end timestamp. A checked virtual-timer continuation passed the
   next strict stop and rendered a character in a 3D game scene. A shared ATRAC
-  query bridge then passed the sound-thread stop; a later capture showed a
-  different character and stage with `GAME OVER` text. Menus and interactive
-  combat remain unverified.
+  query bridge then passed the sound-thread stop. A checked StopVTimer
+  continuation passed two later timer stops; the 3,000,000-dispatch Windows
+  run measured 2,224,734,178 interpreted instructions and captured a different
+  3D fight scene under `GAME OVER` text. Menus and interactive combat remain
+  unverified.
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,
   FFmpeg decoding, Vulkan rendering and a pinned fallback CJK font. The new
-  virtual-timer APK's AOT counter and interpreter fallback ran on an
+  timer-stop APK's AOT counter and interpreter fallback ran on a 3 GiB
   ARM64-translating x86_64 emulator. Its 100,000-dispatch bound precedes the
   Windows post-movie 3D scene; Android current-PTS execution is still unverified.
 - An original crimson launcher mark and dark Android splash theme with
@@ -55,11 +57,12 @@ screen and gameplay remain unverified.
 
 **Current limits:** the latest tested Android run reached its
 100,000-dispatch bound before title boot. The longer Windows hybrid passes
-movie teardown, virtual-timer setup and the ATRAC second-buffer query, then
-stops at a 2,000,000-dispatch limit with a 3D `GAME OVER` scene.
+movie teardown, virtual-timer setup, the ATRAC second-buffer query and two
+timer stops, then reaches a 3,000,000-dispatch limit with a 3D `GAME OVER`
+scene.
 The primary AOT lane is maintained separately and still stops at a missing
 direct function. See [progress](docs/project/progress.md) and the
-[ATRAC continuation](docs/research/post-movie-atrac-query-2026-12-10.md).
+[timer-stop continuation](docs/research/post-game-over-vtimer-stop-2026-12-12.md).
 
 ## Start without game files
 

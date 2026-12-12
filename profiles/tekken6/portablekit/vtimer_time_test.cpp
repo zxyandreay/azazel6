@@ -59,4 +59,21 @@ int main() {
     CHECK(set_time(memory, &overflow, 1u, clock) == kIllegalArgument);
     CHECK(overflow.accumulated_us == std::numeric_limits<std::uint64_t>::max());
     CHECK(memory.words.at(clock) == 750u);
+
+    CHECK(stop<Timer>(nullptr, 1000u) == kUnknownVtid);
+    Timer already_stopped{false, 20u, 123u};
+    CHECK(stop(&already_stopped, 1000u) == 0u);
+    CHECK(already_stopped.accumulated_us == 123u);
+    Timer stop_running{true, 1000u, 500u};
+    CHECK(stop(&stop_running, 1250u) == 1u);
+    CHECK(!stop_running.active);
+    CHECK(stop_running.accumulated_us == 750u);
+    CHECK(stop(&stop_running, 2000u) == 0u);
+    CHECK(stop_running.accumulated_us == 750u);
+    Timer stop_clock_error{true, 2000u, 500u};
+    CHECK(stop(&stop_clock_error, 1500u) == kIllegalArgument);
+    CHECK(stop_clock_error.active && stop_clock_error.accumulated_us == 500u);
+    Timer stop_overflow{true, 0u, std::numeric_limits<std::uint64_t>::max()};
+    CHECK(stop(&stop_overflow, 1u) == kIllegalArgument);
+    CHECK(stop_overflow.active && stop_overflow.accumulated_us == std::numeric_limits<std::uint64_t>::max());
 }

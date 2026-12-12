@@ -142,6 +142,21 @@ void register_research_hle(portablekit::HleRegistrar& hle) {
         }
         kernel.finish(c, result);
     });
+    hle.bind("ThreadManForUser", 0xD0AEEE87u, [](auto&, auto& c) {
+        auto& kernel = portablekit::kernel();
+        const auto uid = std::bit_cast<portablekit::SceUID>(c.gpr[4]);
+        const auto found = kernel.vtimers.find(uid);
+        auto* timer = found == kernel.vtimers.end() ? nullptr : &found->second;
+        const auto result = azazel6::vtimer_time::stop(timer, kernel.now_us());
+        static std::uint32_t logged = 0;
+        if (logged++ < 8u) {
+            std::cout << "[stop_vtimer] uid=" << uid
+                      << " result=" << psprecomp::hex32(result);
+            if (result == 1u) std::cout << " elapsed_us=" << timer->accumulated_us;
+            std::cout << '\n';
+        }
+        kernel.finish(c, result);
+    });
     // Pinned PortableKit uses this same checked SetPsmf handler for the CB
     // variant when its NID is known. Reuse its function and player state.
     if (auto set = hle.bound_function("scePsmfPlayer", 0x3D6D25A9u))
@@ -219,7 +234,8 @@ int main(int argc, char** argv) {
         const bool capture_game = argc == 11 && std::string_view(argv[7]) == "--capture-game-frame" &&
             std::string_view(argv[9]) == "--dispatches" &&
             (std::string_view(argv[10]) == "100000" || std::string_view(argv[10]) == "250000" ||
-             std::string_view(argv[10]) == "1000000" || std::string_view(argv[10]) == "2000000");
+             std::string_view(argv[10]) == "1000000" || std::string_view(argv[10]) == "2000000" ||
+             std::string_view(argv[10]) == "3000000");
         const bool media_run = (argc == 7 || capture_game) && std::string_view(argv[3]) == "--iso" &&
             std::string_view(argv[5]) == "--media-gate" && std::string_view(argv[6]) == "stdin";
         if ((argc != 3 && argc != 4 && !media_run) ||
@@ -272,6 +288,7 @@ int main(int argc, char** argv) {
         if (capture_game && std::string_view(argv[10]) == "250000") dispatch_limit = 250000u;
         if (capture_game && std::string_view(argv[10]) == "1000000") dispatch_limit = 1000000u;
         if (capture_game && std::string_view(argv[10]) == "2000000") dispatch_limit = 2000000u;
+        if (capture_game && std::string_view(argv[10]) == "3000000") dispatch_limit = 3000000u;
         std::cout << "dispatch_limit=" << dispatch_limit << '\n';
         rt.run(elf.runtime_entry(0), dispatch_limit);
         const auto interpreted = psprecomp::interpreter_stats();

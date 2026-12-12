@@ -34,4 +34,19 @@ std::uint32_t set_time(Memory &memory, Timer *timer, std::uint64_t now_us,
     return 0u;
 }
 
+// PSP StopVTimer reports whether a running timer was stopped. The pinned
+// kernel owns both the timer and virtual clock; retain elapsed time there.
+template <typename Timer>
+std::uint32_t stop(Timer *timer, std::uint64_t now_us) {
+    if (timer == nullptr) return kUnknownVtid;
+    if (!timer->active) return 0u;
+    if (now_us < timer->base_us) return kIllegalArgument;
+    const auto elapsed = now_us - timer->base_us;
+    if (elapsed > std::numeric_limits<std::uint64_t>::max() - timer->accumulated_us)
+        return kIllegalArgument;
+    timer->accumulated_us += elapsed;
+    timer->active = false;
+    return 1u;
+}
+
 } // namespace azazel6::vtimer_time

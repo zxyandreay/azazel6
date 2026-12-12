@@ -1,5 +1,16 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-12 Windows timer-stop continuation.** A strict
+3,000,000-dispatch run reached `sceKernelStopVTimer`; the profile now stops
+the pinned timer without duplicating clock state. The exact-ISO hybrid
+observed two successful stops, one native Tekken AOT entry and 2,224,734,178
+interpreted instructions, then reached its bound with another rendered 3D
+fight scene under `GAME OVER`. This does not verify the title, menus or
+interactive combat. The signed ARM64 APK installed and executed one native
+AOT entry with interpreter fallback on a 3 GiB ARM64-translating x86_64 AVD,
+then reached its earlier 100,000-dispatch guard. See
+[timer-stop evidence](../research/post-game-over-vtimer-stop-2026-12-12.md).
+
 **VERIFIED, 2026-12-10 Windows ATRAC continuation.** The profile queries the
 pinned ATRAC ID table for `sceAtracIsSecondBufferNeeded`. The exact-ISO hybrid
 observed loaded ID 0, passed the former strict audio stop, recorded one native

@@ -33,7 +33,8 @@ executed one native AOT call with interpreter fallback on an ARM64-translating
 x86_64 emulator to its earlier 100,000-dispatch bound; that does not verify
 this later ATRAC path on Android.
 
-Next: use a larger bounded Windows run to inspect title/menu progression and
-strict HLE, then extend the Android guest bound to reach this post-movie
-state. Physical ARM64, controls, audio output and playable combat remain
-unverified.
+**Later continuation:** a 3,000,000-dispatch run reached `sceKernelStopVTimer`;
+the checked profile handler passed it twice and captured another 3D scene.
+See [timer-stop evidence](post-game-over-vtimer-stop-2026-12-12.md).
+Android still needs a longer bounded run to reach this post-movie state.
+Physical ARM64, controls, audio output and playable combat remain unverified.

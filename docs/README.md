@@ -1,6 +1,6 @@
 # Azazel6 technical knowledge base
 
-Reviewed 2026-12-10. Evidence labels apply to individual claims:
+Reviewed 2026-12-12. Evidence labels apply to individual claims:
 
 - **VERIFIED:** inspected source/bytes or reproduced execution/test in this project.
 - **DOCUMENTED:** reported by a reference project, not reproduced here.
@@ -9,16 +9,17 @@ Reviewed 2026-12-10. Evidence labels apply to individual claims:
 - **BLOCKED:** progress requires a named prerequisite.
 
 **Current checkpoint:** a signed Android ARM64 hybrid APK contains one verified
-Tekken 6 AOT function and an interpreter fallback. The latest virtual-timer
+Tekken 6 AOT function and an interpreter fallback. The latest timer-stop
 package installed and executed both paths to a 100,000-dispatch bound on an
 ARM64-translating x86_64 emulator. An earlier hybrid APK rendered the game's
 opening logo. Title, menus and physical ARM64 execution remain unverified.
 The later Windows hybrid passes movie Stop/Delete, a checked virtual-timer
 operation and an ATRAC second-buffer query. It renders a character scene,
-then a different character and stage with `GAME OVER` text before its
-2,000,000-dispatch limit. Menus and playable combat remain unverified. See
+then later 3D fight scenes with `GAME OVER` text. The profile also passes a
+checked StopVTimer call and reaches a 3,000,000-dispatch bound. Menus and
+playable combat remain unverified. See
 [progress](project/progress.md),
-[ATRAC continuation](research/post-movie-atrac-query-2026-12-10.md) and
+[timer-stop continuation](research/post-game-over-vtimer-stop-2026-12-12.md) and
 [Android continuation](research/cancel-wakeup-android-2026-12-02.md).
 
 ## Project
@@ -69,6 +70,7 @@ then a different character and stage with `GAME OVER` text before its
 - [Shared movie-player current-PTS continuation](research/movie-player-bridge-2026-12-03.md)
 - [Post-movie virtual timer and 3D scene](research/post-movie-vtimer-2026-12-10.md)
 - [ATRAC second-buffer query and later 3D scene](research/post-movie-atrac-query-2026-12-10.md)
+- [Post-game-over timer stop and later 3D scene](research/post-game-over-vtimer-stop-2026-12-12.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)
 - [Guarded formatter jump table](research/jump-tables.md)
