@@ -156,6 +156,12 @@ before the media-validation marker because the Windows FFmpeg DLLs were only in 
 The profile build now copies the pinned DLLs beside the executable. See
 [the shared current-PTS continuation](../research/movie-player-bridge-2026-12-03.md).
 
+For a private frame timeline, add `--capture-every 600` (or `1800`) to a
+bounded exact-ISO `render-game` run. The runner enables pinned PortableKit's
+game-target capture hook and summarizes the BMPs in `execution.json`; all
+captures stay under the ignored local output directory. See
+[the measured timeline](../research/frame-timeline-2026-12-14.md).
+
 The Windows bundled FFmpeg probe keeps `avcodec-61.dll`, `avutil-59.dll` and
 `swresample-5.dll` beside `bin/Release/azazel6_portablekit_probe.exe` after
 each build. No `avcodec-59.dll` is used by the pinned FFmpeg 7.1.5 build. If a

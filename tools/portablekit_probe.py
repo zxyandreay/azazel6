@@ -143,6 +143,8 @@ def main(argv=None):
     p.add_argument("--require-hot-aot", action="store_true",
                    help="Also require measured execution of the reviewed hot Tekken function")
     p.add_argument("--trace-mpeg", action="store_true", help="Trace movie calls in a bounded exact-ISO rendered run")
+    p.add_argument("--capture-every", type=int, choices=[600, 1800],
+                   help="Capture every N presented game frames during bounded rendering")
     p.add_argument("--dispatches", type=int, choices=[100000, 250000, 1000000, 2000000, 3000000, 4000000, 6000000], default=100000,
                    help="Bounded visual dispatch budget; default 100000")
     args = p.parse_args(argv)
@@ -156,6 +158,8 @@ def main(argv=None):
         raise ValueError("--require-hot-aot also needs --require-aot")
     if args.trace_mpeg and (args.action != "render-game" or args.iso is None):
         raise ValueError("--trace-mpeg needs a bounded exact-ISO rendered game run")
+    if args.capture_every is not None and (args.action != "render-game" or args.iso is None):
+        raise ValueError("--capture-every needs a bounded exact-ISO rendered game run")
     if args.ffmpeg != "OFF" and args.action != "build":
         raise ValueError("--ffmpeg is only valid for build")
     if args.renderer and args.action != "build":
@@ -249,6 +253,11 @@ def main(argv=None):
         command.extend(["--capture-game-frame", str(capture), "--dispatches", str(args.dispatches)])
         env = probe_environment(output, build, trace_mpeg=args.trace_mpeg)
         del env["AZAZEL6_EVAL_NO_RENDER"]
+        if args.capture_every is not None:
+            timeline_dir = output / "frames"
+            timeline_dir.mkdir()
+            env["AZAZEL6_EVAL_SCREENSHOT_DIR"] = str(timeline_dir)
+            env["AZAZEL6_EVAL_SCREENSHOT_EVERY"] = str(args.capture_every)
     else:
         env = probe_environment(output, build)
     with (output / "execution.log").open("w", encoding="utf-8") as log:
@@ -274,6 +283,13 @@ def main(argv=None):
             result["status"] = "timeout"
     if args.action == "render-game":
         result["frame"] = summarize_bmp(capture) if "returncode" in result else {"status": "unavailable"}
+        if args.capture_every is not None:
+            result["frame_timeline"] = [
+                {"presented_frame": int(path.stem.removeprefix("frame_")), **summarize_bmp(path)}
+                for path in sorted(timeline_dir.glob("frame_*.bmp"),
+                                   key=lambda p: int(p.stem.removeprefix("frame_")))
+                if path.stem.removeprefix("frame_").isdigit()
+            ]
     if "returncode" in result:
         trace = (output / "execution.log").read_text(encoding="utf-8", errors="replace")
         if "native_aot_entry_calls=" in trace or args.require_aot:

@@ -37,6 +37,11 @@ natively 72 times in the exact-ISO Windows hybrid alongside the AOT entry and
 cleanly after the profile matched PortableKit's network shutdown. Its final
 frame was black; the title and menus remain unverified.
 
+A separate bounded frame timeline sampled the Windows hybrid game target every
+600 presented frames: actual 3D `GAME OVER` at frames 6,000 and 6,600,
+followed by black samples from 7,200 through 10,800 while the guest continued.
+See [timeline evidence](../research/frame-timeline-2026-12-14.md).
+
 | Area | Status |
 | --- | --- |
 | Repository source, licensing, docs, CI | Implemented |

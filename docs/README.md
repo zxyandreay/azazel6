@@ -77,6 +77,7 @@ playable combat remain unverified. See
 - [ATRAC second-buffer query and later 3D scene](research/post-movie-atrac-query-2026-12-10.md)
 - [Post-game-over timer stop and later 3D scene](research/post-game-over-vtimer-stop-2026-12-12.md)
 - [Longer hybrid boot, Android guest input and shutdown](research/long-bound-input-shutdown-2026-12-14.md)
+- [Bounded Windows hybrid frame timeline](research/frame-timeline-2026-12-14.md)
 - [Shared timer read and second native Tekken function](research/hot-aot-vtimer-read-2026-12-12.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)

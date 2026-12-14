@@ -42,6 +42,10 @@ physical ARM64 device behavior or title-screen boot. See the
   interpreter fallback and strict HLE. A later six-million-dispatch run logged
   108 native hot-function calls and 4.30 billion interpreted instructions and
   exited cleanly after the profile matched PortableKit's network shutdown.
+  A separate bounded frame timeline captured 3D `GAME OVER` at presented
+  frames 6,000 and 6,600, then black targets at samples from 7,200 through
+  10,800; the guest kept running. See the
+  [frame timeline](docs/research/frame-timeline-2026-12-14.md).
   Menus and interactive combat remain
   unverified.
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,

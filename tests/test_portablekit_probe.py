@@ -97,6 +97,8 @@ class PortableKitProbeTests(unittest.TestCase):
         self.assertEqual(traced['AZAZEL6_EVAL_TRACE_MPEG'], '1')
         with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
             main(['run', 'local/game/EBOOT.BIN', '--trace-mpeg'])
+        with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
+            main(['run', 'local/game/EBOOT.BIN', '--capture-every', '600'])
 
     def test_media_preflight_refuses_size_hash_and_deadline(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'local') as directory:
