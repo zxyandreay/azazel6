@@ -69,6 +69,12 @@ cmake --build local/build/portablekit-android-hybrid --target azazel6_portableki
 python tools/android_game.py --sdk "$sdk" --java-home "$env:JAVA_HOME"
 ```
 
+For an upgrade that retains app-private ISO data, pass the existing ignored
+private key with `--signing-key local/android-game/<previous-output>/debug.keystore`
+and choose a fresh `--output local/android-game/<new-output>` directory. A new
+output directory otherwise receives a new local debug key and cannot upgrade
+the installed package in place.
+
 `android_game.py` requires the AOT, Vulkan, Android app and bundled FFmpeg
 settings, and refuses missing native libraries or missing native AOT counter
 symbols. When the reviewed hot-function report is present it checks that
@@ -134,3 +140,10 @@ revalidated the exact game input, logged one native entry call and one native
 hot-function call plus interpreter execution, and stopped at the
 100,000-dispatch guard. No later Android game scene or physical ARM64 behavior
 has been verified.
+The [long-bound and guest-input continuation](../research/long-bound-input-shutdown-2026-12-14.md)
+records a signed ARM64 upgrade with the previous private key, one native call
+to each function, a virtual Cross button delivered into the game's checked
+`sceCtrl` buffer, and guest progress to 75.9 seconds under a finite
+4-billion-dispatch cap. The run was intentionally stopped; a focused later
+device capture was black, so title/menu and post-movie Android rendering are
+still unverified.

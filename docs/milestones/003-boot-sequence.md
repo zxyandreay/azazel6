@@ -1,5 +1,18 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-14 longer hybrid and Android guest input.** The exact-ISO
+two-function Windows hybrid reached a 6,000,000-dispatch bound with one native
+entry call, 108 native hot-function calls and 4,303,411,260 interpreted
+instructions. Matching pinned PortableKit's adhoc shutdown made that bounded
+probe exit cleanly after two post-run access-violation reproductions. The
+latest signed ARM64 APK on a translated x86_64 AVD revalidated the inputs,
+executed both AOT functions and advanced to 75.9 seconds guest time beyond the
+old 100,000-dispatch guard. A separate short-bound Android run received virtual
+Cross through the game's checked `sceCtrl` buffer. The long run's later device
+frame was black. Title, menus,
+interactive combat and physical ARM64 behavior remain unverified. See
+[long-bound evidence](../research/long-bound-input-shutdown-2026-12-14.md).
+
 **VERIFIED, 2026-12-12 Windows shared timer read and second AOT function.**
 The checked `sceKernelGetVTimerTime` handler passed repeated exact-ISO calls
 against the pinned timer. A two-function corpus then recorded one native

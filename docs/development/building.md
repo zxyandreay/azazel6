@@ -146,10 +146,12 @@ For a bounded movie-call trace, add `--trace-mpeg --dispatches 250000`,
 `--trace-mpeg --dispatches 1000000`, or
 `--trace-mpeg --dispatches 2000000`, or
 `--trace-mpeg --dispatches 3000000`, or
-`--trace-mpeg --dispatches 4000000` to an
+`--trace-mpeg --dispatches 4000000`, or
+`--trace-mpeg --dispatches 6000000` to an
 exact-ISO `render-game` command with a fresh local output path. The switch is
 rejected for other actions. The 1, 2, 3 and 4 million-dispatch options have
-120-, 240-, 360- and 480-second host execution deadlines. The first attempt stalled
+120-, 240-, 360- and 480-second host execution deadlines; the 6-million option
+has an 840-second deadline. The first attempt stalled
 before the media-validation marker because the Windows FFmpeg DLLs were only in `bin/`.
 The profile build now copies the pinned DLLs beside the executable. See
 [the shared current-PTS continuation](../research/movie-player-bridge-2026-12-03.md).

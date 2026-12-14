@@ -11,12 +11,14 @@
 #include "azazel6/vtimer_time.hpp"
 #include "cancel_wakeup.hpp"
 #include "hle/hle_common.hpp"
+#include "adhoc/session.hpp"
 #include "install/executable_preparation.hpp"
 #include "install/user_data.hpp"
 #include <bit>
 #include <atomic>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <utility>
 #ifdef PORTABLEKIT_HAS_RENDERER
@@ -114,6 +116,8 @@ void validate_android_image(psprecomp::Runtime& runtime, const psprecomp::Elf32I
     std::cout << "exact_iso_sha256=" << checked.fingerprint()
               << " prepared_elf_sha256=" << prepared_elf_sha
               << " aot_source_sha256=" << pinned_elf_sha << '\n';
+    if (const char* limit = std::getenv("PSPRECOMP_MAX_DISPATCHES"))
+        std::cout << "android_dispatch_limit=" << limit << '\n';
 }
 #endif
 struct Nid { const char* library; std::uint32_t nid; const char* name; };
@@ -121,6 +125,32 @@ constexpr Nid nids[] = {
 #include "nid_table.inc"
 };
 void register_research_hle(portablekit::HleRegistrar& hle) {
+#ifdef __ANDROID__
+    // Observe the sample the shared controller HLE actually writes for the
+    // game. Forward the original handler once; this owns no pad or PSP state.
+    if (auto read = hle.bound_function("sceCtrl", 0x1F803938u)) {
+        hle.bind("sceCtrl", 0x1F803938u,
+                 [read = std::move(read)](auto& rt, auto& c) {
+            const auto address = c.gpr[4];
+            read(rt, c);
+            if (!rt.memory().contains(address, 8u)) return;
+            const auto buttons = rt.memory().load32(address + 4u);
+            static std::uint32_t previous = 0xFFFFFFFFu;
+            if (buttons != previous) {
+                previous = buttons;
+                std::cout << "[game_pad] buttons=" << psprecomp::hex32(buttons) << '\n';
+            }
+            static std::uint64_t next_progress_us = 15'000'000u;
+            const auto now_us = portablekit::kernel().now_us();
+            if (now_us >= next_progress_us) {
+                std::cout << "[game_progress] virtual_ms=" << now_us / 1000u << '\n';
+                constexpr auto interval_us = 15'000'000u;
+                next_progress_us = now_us <= std::numeric_limits<std::uint64_t>::max() - interval_us
+                    ? now_us + interval_us : std::numeric_limits<std::uint64_t>::max();
+            }
+        });
+    }
+#endif
     hle.bind("ThreadManForUser", 0xFCCFAD26u, [](auto&, auto& c) {
         auto& kernel = portablekit::kernel();
         // Cancelling queued wakeups does not wait or dispatch. The PSP HLE
@@ -206,8 +236,9 @@ const GameProfile& game() {
 #ifdef __ANDROID__
         // The Android app has no shell environment. Strict import refusal is mandatory.
         setenv("AZAZEL6_EVAL_STRICT_HLE", "1", 1);
-        // First-device diagnostics must stop even when the guest is still runnable.
-        setenv("PSPRECOMP_MAX_DISPATCHES", "100000", 0);
+        // Keep a finite guest bound while allowing boot and gameplay beyond
+        // the first-device 100,000-dispatch research checkpoint.
+        setenv("PSPRECOMP_MAX_DISPATCHES", "4000000000", 1);
 #endif
         GameProfile p{};
         p.app_name = "azazel6_portablekit_probe"; p.project_name = "Azazel6 research";
@@ -270,7 +301,8 @@ int main(int argc, char** argv) {
             std::string_view(argv[9]) == "--dispatches" &&
             (std::string_view(argv[10]) == "100000" || std::string_view(argv[10]) == "250000" ||
              std::string_view(argv[10]) == "1000000" || std::string_view(argv[10]) == "2000000" ||
-             std::string_view(argv[10]) == "3000000" || std::string_view(argv[10]) == "4000000");
+             std::string_view(argv[10]) == "3000000" || std::string_view(argv[10]) == "4000000" ||
+             std::string_view(argv[10]) == "6000000");
         const bool media_run = (argc == 7 || capture_game) && std::string_view(argv[3]) == "--iso" &&
             std::string_view(argv[5]) == "--media-gate" && std::string_view(argv[6]) == "stdin";
         if ((argc != 3 && argc != 4 && !media_run) ||
@@ -330,8 +362,12 @@ int main(int argc, char** argv) {
         if (capture_game && std::string_view(argv[10]) == "2000000") dispatch_limit = 2000000u;
         if (capture_game && std::string_view(argv[10]) == "3000000") dispatch_limit = 3000000u;
         if (capture_game && std::string_view(argv[10]) == "4000000") dispatch_limit = 4000000u;
+        if (capture_game && std::string_view(argv[10]) == "6000000") dispatch_limit = 6000000u;
         std::cout << "dispatch_limit=" << dispatch_limit << '\n';
         rt.run(elf.runtime_entry(0), dispatch_limit);
+        // Match PortableKit's game entry point: stop network host threads
+        // while their shared state still exists, before reporting and exit.
+        portablekit::adhoc_shutdown();
         const auto interpreted = psprecomp::interpreter_stats();
         std::cout << "native_aot_entry_calls=" << native_aot_entry_calls
                   << " interpreter_instructions=" << interpreted.instructions << '\n';
@@ -357,6 +393,10 @@ int main(int argc, char** argv) {
         rt.report_hle_histogram();
         std::cout << portablekit::kernel().describe_threads();
         return 3;
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        portablekit::adhoc_shutdown();
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }
 #endif

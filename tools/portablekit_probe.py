@@ -143,7 +143,7 @@ def main(argv=None):
     p.add_argument("--require-hot-aot", action="store_true",
                    help="Also require measured execution of the reviewed hot Tekken function")
     p.add_argument("--trace-mpeg", action="store_true", help="Trace movie calls in a bounded exact-ISO rendered run")
-    p.add_argument("--dispatches", type=int, choices=[100000, 250000, 1000000, 2000000, 3000000, 4000000], default=100000,
+    p.add_argument("--dispatches", type=int, choices=[100000, 250000, 1000000, 2000000, 3000000, 4000000, 6000000], default=100000,
                    help="Bounded visual dispatch budget; default 100000")
     args = p.parse_args(argv)
     if args.iso is not None and args.action not in ("run", "render-game"):
@@ -232,7 +232,8 @@ def main(argv=None):
                          if args.action == "render-game" else
                          "UNVERIFIED upstream compatibility experiment, not native AOT milestone evidence"),
               "portablekit_revision": revision,
-              "timeout_seconds": (480 if args.dispatches == 4000000 else
+              "timeout_seconds": (840 if args.dispatches == 6000000 else
+                                  480 if args.dispatches == 4000000 else
                                   360 if args.dispatches == 3000000 else
                                   240 if args.dispatches == 2000000 else
                                   120 if args.dispatches == 1000000 else 30) if args.action == "render-game" else 15,
@@ -265,6 +266,10 @@ def main(argv=None):
                 result["returncode"] = code
             if code == 3:
                 result["status"] = "research_boundary"
+            elif code == 0xC0000005:
+                result["status"] = "host_access_violation"
+            elif code != 0:
+                result["status"] = "host_failure"
         except subprocess.TimeoutExpired:
             result["status"] = "timeout"
     if args.action == "render-game":
@@ -276,7 +281,7 @@ def main(argv=None):
                 result["execution"] = aot_execution_counters(trace)
             except ValueError as error:
                 result["aot_evidence_error"] = str(error)
-                if args.require_aot:
+                if args.require_aot and result["status"] == "research_boundary":
                     result["status"] = "invalid_aot_evidence"
             else:
                 if (result["execution"]["native_entry_calls"] > 0 and
@@ -288,7 +293,7 @@ def main(argv=None):
                         result["scope"] = "VERIFIED Windows native Tekken entry and hot-function AOT plus interpreter fallback; no Android claim"
                     else:
                         result["scope"] = "VERIFIED Windows native Tekken entry AOT plus interpreter fallback; no Android claim"
-                elif args.require_aot:
+                elif args.require_aot and result["status"] == "research_boundary":
                     result["status"] = "missing_hybrid_execution"
     (output / "execution.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))

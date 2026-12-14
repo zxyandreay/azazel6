@@ -1,6 +1,6 @@
 # Azazel6 technical knowledge base
 
-Reviewed 2026-12-12. Evidence labels apply to individual claims:
+Reviewed 2026-12-14. Evidence labels apply to individual claims:
 
 - **VERIFIED:** inspected source/bytes or reproduced execution/test in this project.
 - **DOCUMENTED:** reported by a reference project, not reproduced here.
@@ -11,18 +11,21 @@ Reviewed 2026-12-12. Evidence labels apply to individual claims:
 **Current checkpoint:** a signed Android ARM64 hybrid APK contains two reviewed
 Tekken 6 AOT functions and an interpreter fallback. The latest package
 installed and executed both native functions once each plus interpreter
-fallback to a 100,000-dispatch bound on an ARM64-translating x86_64 emulator.
+fallback beyond the previous 100,000-dispatch bound on an ARM64-translating
+x86_64 emulator. It reached 75.9 seconds guest time under a finite long-run
+cap before an intentional test stop. A virtual Cross button reached the
+game's checked PSP input buffer, while a later device capture was black.
 An earlier hybrid APK rendered the game's opening logo. Title, menus and
 physical ARM64 execution remain unverified.
 The later Windows hybrid passes movie Stop/Delete, a checked virtual-timer
 operation and an ATRAC second-buffer query. It renders a character scene,
 then later 3D fight scenes with `GAME OVER` text. The profile passes checked
-timer stop/read calls; a second real Tekken function ran natively 72 times
-in a 4,000,000-dispatch Windows hybrid. Menus and
+timer stop/read calls; a second real Tekken function ran natively 108 times
+in a clean 6,000,000-dispatch Windows hybrid. Menus and
 playable combat remain unverified. See
 [progress](project/progress.md),
 [second-AOT continuation](research/hot-aot-vtimer-read-2026-12-12.md) and
-[Android continuation](research/cancel-wakeup-android-2026-12-02.md).
+[long-bound Android continuation](research/long-bound-input-shutdown-2026-12-14.md).
 
 ## Project
 
@@ -73,6 +76,7 @@ playable combat remain unverified. See
 - [Post-movie virtual timer and 3D scene](research/post-movie-vtimer-2026-12-10.md)
 - [ATRAC second-buffer query and later 3D scene](research/post-movie-atrac-query-2026-12-10.md)
 - [Post-game-over timer stop and later 3D scene](research/post-game-over-vtimer-stop-2026-12-12.md)
+- [Longer hybrid boot, Android guest input and shutdown](research/long-bound-input-shutdown-2026-12-14.md)
 - [Shared timer read and second native Tekken function](research/hot-aot-vtimer-read-2026-12-12.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)

@@ -39,6 +39,26 @@ class PortableKitProbeTests(unittest.TestCase):
             main(['render-game', 'local/game/EBOOT.BIN', '--iso', 'local/unused.iso',
                   '--require-hot-aot'])
 
+    def test_host_crash_never_becomes_verified_aot_execution(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'local') as directory:
+            output = Path(directory) / 'run'
+            def crashed(_command, log, _validation_deadline, **_kwargs):
+                log.write('Exact input admitted; Vulkan hybrid diagnostic entry_aot_linked=1\n'
+                          'native_aot_entry_calls=1 interpreter_instructions=4373100004\n'
+                          'native_hot_aot_calls=108\n'
+                          'stop=Dispatch limit reached at 0x0885FBD8\n')
+                return 0xC0000005, None
+            with patch('portablekit_probe.validate'), patch(
+                    'portablekit_probe.validate_media', return_value='a' * 64), patch(
+                    'portablekit_probe.checked_source', return_value='b' * 40), patch(
+                    'portablekit_probe.run_mounted', side_effect=crashed):
+                self.assertEqual(main(['render-game', 'local/unused.elf', '--iso', 'local/unused.iso',
+                                       '--output', str(output), '--require-aot', '--require-hot-aot']), 1)
+            report = json.loads((output / 'execution.json').read_text())
+            self.assertEqual(report['status'], 'host_access_violation')
+            self.assertEqual(report['execution']['native_hot_calls'], 108)
+            self.assertTrue(report['scope'].startswith('UNVERIFIED'))
+
     def test_wrong_input_has_no_side_effects(self):
         (ROOT / 'local').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'local') as directory:

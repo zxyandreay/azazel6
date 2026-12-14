@@ -82,7 +82,7 @@ def checked_hot_aot(report):
     return True
 
 
-def package_apk(sdk, java_home, build, sdl, output, font_dir,
+def package_apk(sdk, java_home, build, sdl, output, font_dir, signing_key=None,
                 build_tools_version="36.0.0", compile_sdk="36"):
     sdk, java_home, build, sdl = (Path(p).resolve() for p in (sdk, java_home, build, sdl))
     output = local_output(output)
@@ -204,8 +204,10 @@ def package_apk(sdk, java_home, build, sdl, output, font_dir,
             archive.write(path, path.name)
     aligned = package / "aligned.apk"
     run(zipalign, "-P", "16", "-f", "4", unsigned, aligned)
-    key = output / "debug.keystore"
-    if not key.exists():
+    key = local_output(Path(signing_key)) if signing_key is not None else output / "debug.keystore"
+    if signing_key is not None:
+        require_file(key)
+    elif not key.exists():
         run(keytool, "-genkeypair", "-keystore", key, "-storepass", "android",
             "-keypass", "android", "-alias", "androiddebugkey",
             "-dname", "CN=Android Debug,O=Android,C=US", "-keyalg", "RSA",
@@ -241,10 +243,13 @@ def main():
     parser.add_argument("--sdl-lib", type=Path, default=ROOT / "local/android-host/native/sdl")
     parser.add_argument("--output", type=Path, default=ROOT / "local/android-game")
     parser.add_argument("--font-dir", type=Path, default=ROOT / "local/android-game/fonts")
+    parser.add_argument("--signing-key", type=Path,
+                        help="Existing private debug keystore for an in-place app upgrade")
     args = parser.parse_args()
     if not args.sdk or not args.java_home:
         raise ValueError("Set --sdk/--java-home or ANDROID_HOME/JAVA_HOME")
-    package_apk(args.sdk, args.java_home, args.build, args.sdl_lib, args.output, args.font_dir)
+    package_apk(args.sdk, args.java_home, args.build, args.sdl_lib, args.output, args.font_dir,
+                args.signing_key)
 
 
 if __name__ == "__main__":

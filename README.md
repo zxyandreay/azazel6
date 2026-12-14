@@ -5,18 +5,20 @@ ARM64 port of Tekken 6 for PSP.** Azazel6 recompiles reviewed Allegrex/MIPS
 functions ahead of time and uses a PSP interpreter for uncovered code. Users
 must supply compatible files from their own game copy.
 
-**Status (2026-12-12): a genuine hybrid Android ARM64 debug APK is built,
+**Status (2026-12-14): a genuine hybrid Android ARM64 debug APK is built,
 signed and installed; Milestones 003 and 004 remain in progress. The game is
 not playable and the title screen and menus have not been reached.** The APK
 links two reviewed Tekken 6 USA functions as ARM64 code into the shared
 PortableKit interpreter, PSP kernel, ISO, FFmpeg and Vulkan runtime. It
 contains no game files. On an x86_64 emulator with ARM64 translation and 3 GiB
 guest RAM, the latest APK validated the exact game input, executed the native
-entry and second hot function once each, then interpreted uncovered code to a
-100,000-dispatch bound. An earlier hybrid APK rendered the actual Bandai Namco
+entry and second hot function once each, and continued past the previous
+100,000-dispatch guard to 75.9 seconds of guest time under a finite
+4-billion-dispatch cap. A controller test also delivered Cross into the game's
+checked PSP input buffer. An earlier hybrid APK rendered the actual Bandai Namco
 Games opening logo on the same translated emulator. Neither run establishes
 physical ARM64 device behavior or title-screen boot. See the
-[latest hybrid continuation](docs/research/hot-aot-vtimer-read-2026-12-12.md).
+[latest hybrid continuation](docs/research/long-bound-input-shutdown-2026-12-14.md).
 
 ## What works
 
@@ -37,13 +39,18 @@ physical ARM64 device behavior or title-screen boot. See the
   run measured 2,224,734,178 interpreted instructions and captured a different
   3D fight scene under `GAME OVER` text. A later checked VTimer read advanced
   to a four-million-dispatch bound; the two-function Windows AOT run retained
-  interpreter fallback and strict HLE. Menus and interactive combat remain
+  interpreter fallback and strict HLE. A later six-million-dispatch run logged
+  108 native hot-function calls and 4.30 billion interpreted instructions and
+  exited cleanly after the profile matched PortableKit's network shutdown.
+  Menus and interactive combat remain
   unverified.
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,
   FFmpeg decoding, Vulkan rendering and a pinned fallback CJK font. Both AOT
   counters and interpreter fallback ran on a 3 GiB ARM64-translating x86_64
-  emulator. Its 100,000-dispatch bound precedes the Windows post-movie 3D
-  scene; Android current-PTS execution is still unverified.
+  emulator. The current build has a finite 4-billion-dispatch bound and
+  advanced beyond the old 100,000 guard. A virtual Cross button reached the
+  game's `sceCtrl` buffer. A later device capture was black; Android post-movie
+  graphics and current-PTS execution remain unverified.
 - An original crimson launcher mark and dark Android splash theme with
   condensed system text; game menus and artwork are unchanged.
 - A separate primary AOT research lane with bounded thread, display/VBLANK and
@@ -57,10 +64,11 @@ correct movie-player, ATRAC, GE and kernel behavior. Performance relative to
 PPSSPP is unmeasured. Physical Android hardware, game audio, controls, title
 screen and gameplay remain unverified.
 
-**Current limits:** the latest tested Android run reached its
-100,000-dispatch bound before title boot. The longer Windows hybrid passes
+**Current limits:** the latest tested Android run reached 75.9 seconds of
+guest time before an intentional smoke-test stop, still before title boot.
+The longer Windows hybrid passes
 movie teardown, virtual-timer setup, the ATRAC second-buffer query, timer
-stops and a checked timer read, then reaches a 4,000,000-dispatch limit. The
+stops and a checked timer read, then reaches a 6,000,000-dispatch limit. The
 later captured frame was black during a transition; an earlier run showed a
 3D `GAME OVER` scene.
 The primary AOT lane is maintained separately and still stops at a missing
