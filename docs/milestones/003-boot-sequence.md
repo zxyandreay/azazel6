@@ -1,5 +1,17 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-12 Windows shared timer read and second AOT function.**
+The checked `sceKernelGetVTimerTime` handler passed repeated exact-ISO calls
+against the pinned timer. A two-function corpus then recorded one native
+Tekken entry call, 72 native hot-function calls and 2,691,037,391 interpreted
+instructions at a 4,000,000-dispatch bound. The final frame was black during
+a later transition. The signed two-function ARM64 APK then installed on a
+3 GiB ARM64-translating x86_64 AVD, revalidated the exact game input and
+logged one native call to each function plus interpreter fallback before its
+100,000-dispatch guard. The title, menus and later Android game frames remain
+unverified. See
+[second-AOT evidence](../research/hot-aot-vtimer-read-2026-12-12.md).
+
 **VERIFIED, 2026-12-12 Windows timer-stop continuation.** A strict
 3,000,000-dispatch run reached `sceKernelStopVTimer`; the profile now stops
 the pinned timer without duplicating clock state. The exact-ISO hybrid

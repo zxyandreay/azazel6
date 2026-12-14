@@ -72,6 +72,16 @@ def verify_file_hash(path, expected):
     return path
 
 
+def checked_hot_aot(report):
+    hot = report.get("hot_loop")
+    if hot is None:
+        return False
+    if (not isinstance(hot, dict) or hot.get("address") != "0x08AA2AE0" or
+            hot.get("function_bytes") != 224 or hot.get("registered_entry_pcs") != 50):
+        raise ValueError("AOT report does not match the reviewed Tekken hot function")
+    return True
+
+
 def package_apk(sdk, java_home, build, sdl, output, font_dir,
                 build_tools_version="36.0.0", compile_sdk="36"):
     sdk, java_home, build, sdl = (Path(p).resolve() for p in (sdk, java_home, build, sdl))
@@ -88,6 +98,7 @@ def package_apk(sdk, java_home, build, sdl, output, font_dir,
     if (aot_report.get("generated_source_sha256") != aot_hash or
             aot_report.get("executable_sha256") != profile["executable"]["sha256"]):
         raise ValueError("AOT source/report no longer matches the pinned Tekken executable")
+    has_hot_aot = checked_hot_aot(aot_report)
     suffix = ".exe" if os.name == "nt" else ""
     java, javac, keytool = [require_file(java_home / "bin" / (name + suffix))
                              for name in ("java", "javac", "keytool")]
@@ -119,6 +130,8 @@ def package_apk(sdk, java_home, build, sdl, output, font_dir,
     symbols = subprocess.check_output([str(nm), "-C", str(native["libmain.so"])], text=True)
     if "psprecomp::Tekken6Entry(" not in symbols or "counted_entry(" not in symbols:
         raise ValueError("ARM64 libmain.so lacks the native Tekken AOT entry/counter")
+    if has_hot_aot and ("psprecomp::Tekken6Hot(" not in symbols or "counted_hot(" not in symbols):
+        raise ValueError("ARM64 libmain.so lacks the reviewed Tekken hot AOT function/counter")
     verify_android_imports(nm, sdk, native)
     notices = {
         "Azazel6-LICENSE.txt": require_file(ROOT / "LICENSE"),
@@ -213,6 +226,9 @@ def package_apk(sdk, java_home, build, sdl, output, font_dir,
               "verified": ["elf_abi", "16k_load_alignment", "android29_symbol_imports",
                            "apk_signature", "16k_zip_alignment"],
               "device_execution": "NOT TESTED", "game_rendering": "NOT TESTED"}
+    if has_hot_aot:
+        report["hot_aot"] = {"address": "0x08AA2AE0", "linked": True,
+                             "device_calls": "NOT TESTED"}
     (output / "build-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Signed hybrid APK: {target}")
 

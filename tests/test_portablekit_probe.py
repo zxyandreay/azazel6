@@ -28,6 +28,17 @@ class PortableKitProbeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact-ISO'):
             main(['run', 'local/game/EBOOT.BIN', '--require-aot'])
 
+    def test_hot_aot_counter_is_distinct_and_required_explicitly(self):
+        trace = ('Exact input admitted; Vulkan hybrid diagnostic entry_aot_linked=1\n'
+                 'native_aot_entry_calls=1 interpreter_instructions=100\n'
+                 'native_hot_aot_calls=37\n')
+        self.assertEqual(aot_execution_counters(trace)['native_hot_calls'], 37)
+        with self.assertRaisesRegex(ValueError, 'at most one'):
+            aot_execution_counters(trace + 'native_hot_aot_calls=1\n')
+        with self.assertRaisesRegex(ValueError, 'also needs'):
+            main(['render-game', 'local/game/EBOOT.BIN', '--iso', 'local/unused.iso',
+                  '--require-hot-aot'])
+
     def test_wrong_input_has_no_side_effects(self):
         (ROOT / 'local').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'local') as directory:

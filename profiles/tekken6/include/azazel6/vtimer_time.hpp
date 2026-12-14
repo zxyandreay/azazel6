@@ -49,4 +49,23 @@ std::uint32_t stop(Timer *timer, std::uint64_t now_us) {
     return 1u;
 }
 
+template <typename Memory, typename Timer>
+std::uint32_t get_time(Memory &memory, const Timer *timer, std::uint64_t now_us,
+                       std::uint32_t clock_address) {
+    if (timer == nullptr) return kUnknownVtid;
+    if ((clock_address & 3u) != 0u || !memory.contains(clock_address, 8u))
+        return kIllegalArgument;
+    std::uint64_t value = timer->accumulated_us;
+    if (timer->active) {
+        if (now_us < timer->base_us) return kIllegalArgument;
+        const auto elapsed = now_us - timer->base_us;
+        if (elapsed > std::numeric_limits<std::uint64_t>::max() - value)
+            return kIllegalArgument;
+        value += elapsed;
+    }
+    memory.store32(clock_address, static_cast<std::uint32_t>(value));
+    memory.store32(clock_address + 4u, static_cast<std::uint32_t>(value >> 32u));
+    return 0u;
+}
+
 } // namespace azazel6::vtimer_time

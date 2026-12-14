@@ -14,6 +14,7 @@
 #include "install/executable_preparation.hpp"
 #include "install/user_data.hpp"
 #include <bit>
+#include <atomic>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -29,6 +30,9 @@ int portablekit_renderer_contracts();
 #ifdef AZAZEL6_ENTRY_AOT
 namespace psprecomp {
 void Tekken6Entry(CorpusRuntime&, AllegrexContext&);
+#ifdef AZAZEL6_HOT_AOT
+void Tekken6Hot(CorpusRuntime&, AllegrexContext&);
+#endif
 }
 #endif
 namespace portablekit {
@@ -41,6 +45,16 @@ constexpr std::string_view media_sha = "45e9eaa105afda7c44204909e7fa22321236c891
 constexpr std::string_view pinned_elf_sha = "e0ed418952c51032796ebc54584592a9f6075495229f6d12d5065f3186bcb55f";
 constexpr std::string_view prepared_elf_sha = "60eb876806e8625161c24e65aab6d906fc9d5740777fbcfafe7ef0fa9920c01d";
 std::uint64_t native_aot_entry_calls = 0;
+#ifdef AZAZEL6_HOT_AOT
+std::atomic<std::uint64_t> native_hot_aot_calls{0};
+void counted_hot(psprecomp::CorpusRuntime& runtime, psprecomp::AllegrexContext& ctx) {
+    const auto count = native_hot_aot_calls.fetch_add(1u, std::memory_order_relaxed) + 1u;
+#ifdef __ANDROID__
+    if (count == 1u) std::cout << "native_hot_aot_calls=" << count << '\n';
+#endif
+    psprecomp::Tekken6Hot(runtime, ctx);
+}
+#endif
 #ifdef AZAZEL6_ENTRY_AOT
 void counted_entry(psprecomp::CorpusRuntime& runtime, psprecomp::AllegrexContext& ctx) {
     ++native_aot_entry_calls;
@@ -88,6 +102,11 @@ void validate_android_image(psprecomp::Runtime& runtime, const psprecomp::Elf32I
     if (!runtime.has_function(elf.runtime_entry(0)))
         throw psprecomp::Error("Android hybrid build lacks the native Tekken entry");
     runtime.register_function(elf.runtime_entry(0), counted_entry, "Tekken6Entry/counted");
+#ifdef AZAZEL6_HOT_AOT
+    if (!runtime.has_function(0x08AA2AE0u))
+        throw psprecomp::Error("Android hybrid build lacks the reviewed Tekken hot function");
+    runtime.register_function(0x08AA2AE0u, counted_hot, "Tekken6Hot/counted");
+#endif
 #else
     throw psprecomp::Error("Android hybrid build lacks an AOT corpus");
 #endif
@@ -153,6 +172,22 @@ void register_research_hle(portablekit::HleRegistrar& hle) {
             std::cout << "[stop_vtimer] uid=" << uid
                       << " result=" << psprecomp::hex32(result);
             if (result == 1u) std::cout << " elapsed_us=" << timer->accumulated_us;
+            std::cout << '\n';
+        }
+        kernel.finish(c, result);
+    });
+    hle.bind("ThreadManForUser", 0x034A921Fu, [](auto& rt, auto& c) {
+        auto& kernel = portablekit::kernel();
+        const auto uid = std::bit_cast<portablekit::SceUID>(c.gpr[4]);
+        const auto found = kernel.vtimers.find(uid);
+        const auto* timer = found == kernel.vtimers.end() ? nullptr : &found->second;
+        const auto result = azazel6::vtimer_time::get_time(rt.memory(), timer, kernel.now_us(), c.gpr[5]);
+        static std::uint32_t logged = 0;
+        if (logged++ < 8u) {
+            std::cout << "[get_vtimer_time] uid=" << uid
+                      << " result=" << psprecomp::hex32(result);
+            if (result == 0u)
+                std::cout << " current_us=" << kernel.vtimer_value(*timer);
             std::cout << '\n';
         }
         kernel.finish(c, result);
@@ -235,7 +270,7 @@ int main(int argc, char** argv) {
             std::string_view(argv[9]) == "--dispatches" &&
             (std::string_view(argv[10]) == "100000" || std::string_view(argv[10]) == "250000" ||
              std::string_view(argv[10]) == "1000000" || std::string_view(argv[10]) == "2000000" ||
-             std::string_view(argv[10]) == "3000000");
+             std::string_view(argv[10]) == "3000000" || std::string_view(argv[10]) == "4000000");
         const bool media_run = (argc == 7 || capture_game) && std::string_view(argv[3]) == "--iso" &&
             std::string_view(argv[5]) == "--media-gate" && std::string_view(argv[6]) == "stdin";
         if ((argc != 3 && argc != 4 && !media_run) ||
@@ -272,6 +307,11 @@ int main(int argc, char** argv) {
         if (!rt.has_function(elf.runtime_entry(0)))
             throw psprecomp::Error("Linked corpus omitted the reviewed Tekken entry");
         rt.register_function(elf.runtime_entry(0), counted_entry, "Tekken6Entry/counted");
+#ifdef AZAZEL6_HOT_AOT
+        if (!rt.has_function(0x08AA2AE0u))
+            throw psprecomp::Error("Linked corpus omitted the reviewed Tekken hot function");
+        rt.register_function(0x08AA2AE0u, counted_hot, "Tekken6Hot/counted");
+#endif
 #endif
         const bool entry_aot_linked = rt.has_function(elf.runtime_entry(0));
         std::cout << "Exact input admitted; " << (capture_game ? "Vulkan" : "headless")
@@ -289,11 +329,15 @@ int main(int argc, char** argv) {
         if (capture_game && std::string_view(argv[10]) == "1000000") dispatch_limit = 1000000u;
         if (capture_game && std::string_view(argv[10]) == "2000000") dispatch_limit = 2000000u;
         if (capture_game && std::string_view(argv[10]) == "3000000") dispatch_limit = 3000000u;
+        if (capture_game && std::string_view(argv[10]) == "4000000") dispatch_limit = 4000000u;
         std::cout << "dispatch_limit=" << dispatch_limit << '\n';
         rt.run(elf.runtime_entry(0), dispatch_limit);
         const auto interpreted = psprecomp::interpreter_stats();
         std::cout << "native_aot_entry_calls=" << native_aot_entry_calls
                   << " interpreter_instructions=" << interpreted.instructions << '\n';
+#ifdef AZAZEL6_HOT_AOT
+        std::cout << "native_hot_aot_calls=" << native_hot_aot_calls.load(std::memory_order_relaxed) << '\n';
+#endif
 #ifdef PORTABLEKIT_HAS_RENDERER
         if (capture_game) {
             if (!portablekit::active_renderer()->capture_frame(argv[8]))

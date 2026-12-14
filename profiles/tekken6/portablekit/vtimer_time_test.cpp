@@ -76,4 +76,24 @@ int main() {
     Timer stop_overflow{true, 0u, std::numeric_limits<std::uint64_t>::max()};
     CHECK(stop(&stop_overflow, 1u) == kIllegalArgument);
     CHECK(stop_overflow.active && stop_overflow.accumulated_us == std::numeric_limits<std::uint64_t>::max());
+
+    memory.words[clock] = 77u;
+    memory.words[clock + 4u] = 88u;
+    CHECK((get_time<Memory, Timer>(memory, nullptr, 1000u, clock) == kUnknownVtid));
+    CHECK(get_time(memory, &already_stopped, 1000u, 0u) == kIllegalArgument);
+    CHECK(get_time(memory, &already_stopped, 1000u, clock + 2u) == kIllegalArgument);
+    CHECK(get_time(memory, &already_stopped, 1000u, 0xFFFFFFFCu) == kIllegalArgument);
+    CHECK(memory.words.at(clock) == 77u && memory.words.at(clock + 4u) == 88u);
+    CHECK(get_time(memory, &already_stopped, 1000u, clock) == 0u);
+    CHECK(memory.words.at(clock) == 123u && memory.words.at(clock + 4u) == 0u);
+    CHECK(get_time(memory, &stop_running, 2000u, clock) == 0u);
+    CHECK(memory.words.at(clock) == 750u && memory.words.at(clock + 4u) == 0u);
+    Timer get_running{true, 1000u, 0x100000000ULL};
+    CHECK(get_time(memory, &get_running, 1500u, clock) == 0u);
+    CHECK(memory.words.at(clock) == 500u && memory.words.at(clock + 4u) == 1u);
+    Timer get_clock_error{true, 2000u, 500u};
+    CHECK(get_time(memory, &get_clock_error, 1500u, clock) == kIllegalArgument);
+    Timer get_overflow{true, 0u, std::numeric_limits<std::uint64_t>::max()};
+    CHECK(get_time(memory, &get_overflow, 1u, clock) == kIllegalArgument);
+    CHECK(memory.words.at(clock) == 500u && memory.words.at(clock + 4u) == 1u);
 }

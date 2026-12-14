@@ -87,7 +87,7 @@ def summarize_bmp(path):
 
 
 def aot_execution_counters(trace):
-    """Accept one native function counter and one interpreter count from this probe."""
+    """Accept measured native function counters and interpreter fallback."""
     if len(trace) > 8 * 1024 * 1024:
         raise ValueError("Execution trace exceeds the counter parsing budget")
     matches = re.findall(r"^native_aot_entry_calls=(\d+) interpreter_instructions=(\d+)$", trace, re.M)
@@ -97,8 +97,14 @@ def aot_execution_counters(trace):
     native, interpreted = map(int, matches[0])
     if native and linked[0] != "1":
         raise ValueError("AOT invocation disagrees with linked entry status")
-    return {"entry_linked": linked[0] == "1", "native_entry_calls": native,
-            "interpreter_instructions": interpreted}
+    result = {"entry_linked": linked[0] == "1", "native_entry_calls": native,
+              "interpreter_instructions": interpreted}
+    hot = re.findall(r"^native_hot_aot_calls=(\d+)$", trace, re.M)
+    if len(hot) > 1:
+        raise ValueError("Expected at most one native hot-function counter")
+    if hot:
+        result["native_hot_calls"] = int(hot[0])
+    return result
 
 
 def clear_packet(trace, expected_sha):
@@ -134,8 +140,10 @@ def main(argv=None):
     p.add_argument("--renderer", action="store_true", help="Build-only Vulkan renderer selection")
     p.add_argument("--aot-source", type=Path, help="Build-only local output from portablekit_aot.py")
     p.add_argument("--require-aot", action="store_true", help="Require measured native entry execution and interpreter fallback")
+    p.add_argument("--require-hot-aot", action="store_true",
+                   help="Also require measured execution of the reviewed hot Tekken function")
     p.add_argument("--trace-mpeg", action="store_true", help="Trace movie calls in a bounded exact-ISO rendered run")
-    p.add_argument("--dispatches", type=int, choices=[100000, 250000, 1000000, 2000000, 3000000], default=100000,
+    p.add_argument("--dispatches", type=int, choices=[100000, 250000, 1000000, 2000000, 3000000, 4000000], default=100000,
                    help="Bounded visual dispatch budget; default 100000")
     args = p.parse_args(argv)
     if args.iso is not None and args.action not in ("run", "render-game"):
@@ -144,6 +152,8 @@ def main(argv=None):
         raise ValueError("Game rendering requires exact ISO")
     if args.require_aot and (args.action not in ("run", "render-game") or args.iso is None):
         raise ValueError("--require-aot needs a bounded exact-ISO game run")
+    if args.require_hot_aot and not args.require_aot:
+        raise ValueError("--require-hot-aot also needs --require-aot")
     if args.trace_mpeg and (args.action != "render-game" or args.iso is None):
         raise ValueError("--trace-mpeg needs a bounded exact-ISO rendered game run")
     if args.ffmpeg != "OFF" and args.action != "build":
@@ -222,7 +232,8 @@ def main(argv=None):
                          if args.action == "render-game" else
                          "UNVERIFIED upstream compatibility experiment, not native AOT milestone evidence"),
               "portablekit_revision": revision,
-              "timeout_seconds": (360 if args.dispatches == 3000000 else
+              "timeout_seconds": (480 if args.dispatches == 4000000 else
+                                  360 if args.dispatches == 3000000 else
                                   240 if args.dispatches == 2000000 else
                                   120 if args.dispatches == 1000000 else 30) if args.action == "render-game" else 15,
               "max_dispatches": args.dispatches if args.action == "render-game" else 100000,
@@ -271,7 +282,12 @@ def main(argv=None):
                 if (result["execution"]["native_entry_calls"] > 0 and
                         result["execution"]["interpreter_instructions"] > 0 and
                         result["status"] == "research_boundary"):
-                    result["scope"] = "VERIFIED Windows native Tekken entry AOT plus interpreter fallback; no Android claim"
+                    if args.require_hot_aot and result["execution"].get("native_hot_calls", 0) == 0:
+                        result["status"] = "missing_hot_aot_execution"
+                    elif result["execution"].get("native_hot_calls", 0) > 0:
+                        result["scope"] = "VERIFIED Windows native Tekken entry and hot-function AOT plus interpreter fallback; no Android claim"
+                    else:
+                        result["scope"] = "VERIFIED Windows native Tekken entry AOT plus interpreter fallback; no Android claim"
                 elif args.require_aot:
                     result["status"] = "missing_hybrid_execution"
     (output / "execution.json").write_text(json.dumps(result, indent=2) + "\n")

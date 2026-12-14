@@ -6,8 +6,8 @@ Azazel6 is not playable. See
 [foundation evidence](../milestones/001-project-foundation.md) and
 [next milestones](roadmap.md).
 
-The latest tested signed ARM64 timer-stop APK executed one verified Tekken
-AOT function and interpreted uncovered code on an x86_64 emulator with ARM64
+The latest tested signed ARM64 APK executed two reviewed Tekken AOT functions
+once each and interpreted uncovered code on an x86_64 emulator with ARM64
 translation, then stopped at its 100,000-dispatch bound. Its scoped
 CancelWakeup handler also cleared 17 pending wakeups in an earlier run and
 accepted an observed call with interrupts disabled. An earlier fontless
@@ -26,13 +26,18 @@ AOT lane has a separate missing-function boundary. A longer Windows run
 reached `sceKernelStopVTimer`; a checked handler passed two observed calls,
 recorded one native AOT entry and 2,224,734,178 interpreted instructions,
 then reached its 3,000,000-dispatch bound with another 3D `GAME OVER` scene.
+A subsequent checked VTimer read passed repeated calls and reached a
+4,000,000-dispatch bound. A second reviewed Tekken function then executed
+natively 72 times in the exact-ISO Windows hybrid alongside the AOT entry and
+2,691,037,391 interpreted instructions. Its final frame was black during a
+later transition; the title and menus remain unverified.
 
 | Area | Status |
 | --- | --- |
 | Repository source, licensing, docs, CI | Implemented |
 | Locked framework fetch | VERIFIED reproducible sparse checkout |
 | Windows framework build/regressions | VERIFIED, three suites passed |
-| Python/profile tools | VERIFIED, 109 cases passed locally on 2026-12-03, including media validation, guest execution watchdogs, exact-site VFPU lowering guards, hybrid AOT admission/counter refusals, pinned font admission and movie-trace switch isolation |
+| Python/profile tools | VERIFIED, 112 cases passed locally on 2026-12-12, including media validation, guest execution watchdogs, exact-site VFPU lowering guards, hybrid AOT admission/counter refusals, pinned font admission and movie-trace switch isolation |
 | Semantic aspect math | VERIFIED native contracts passed |
 | Startup HLE / returning imports | VERIFIED synthetic contracts and 29 integrated native CTest suites, including exact AV module IDs and duplicate-load state |
 | Thread lifecycle | VERIFIED create/start/exit/delete and exit-status queries, copied arguments and service-boundary priority scheduling and strict-priority changes; VFPU attributes are supported at creation and by later addition/removal |
@@ -63,18 +68,18 @@ then reached its 3,000,000-dispatch bound with another 3D `GAME OVER` scene.
 | Display foundation | VERIFIED synthetic LCD phases, checked framebuffer latches and integrated interrupt/wait ordering; real startup executes four VBLANK handlers, SetMode and next-edge WaitVblankStartCB with inactive callbacks under bounded idle events; runnable guest-time accounting remains unimplemented |
 | ULUS10466 validation | VERIFIED exact local hash/ELF match |
 | Reverse-engineering tools | VERIFIED native Windows Ghidra 12.1.3 / Allegrex v21.4 headless import, 45 instruction-byte checks and advisory decompilation; reusable local evidence wrapper. REA's documented gate rejects missing separate ABI metadata; no REA execution claimed. See [workflow](../research/reverse-engineering.md) |
-| PortableKit reuse | VERIFIED pinned exact-ISO Windows hybrid AOT/interpreter build reached the Bandai Namco Games opening logo. The profile binds current PTS to the one authoritative movie player, checked SetVTimerTime and StopVTimer to pinned timer state, and `sceAtracIsSecondBufferNeeded` to the pinned loaded ATRAC ID table. A 3,000,000-dispatch run recorded one native Tekken AOT call and 2,224,734,178 interpreted instructions after movie teardown and two timer stops. Its capture showed a later 3D fight scene under `GAME OVER` text. It stopped at its bound with no new strict HLE stop. GE depth alias/completion and wider ATRAC ID-pool behavior remain unresolved. The primary AOT lane is unchanged. See [timer-stop continuation](../research/post-game-over-vtimer-stop-2026-12-12.md). |
+| PortableKit reuse | VERIFIED pinned exact-ISO Windows hybrid AOT/interpreter build reached the Bandai Namco Games opening logo. The profile binds current PTS to the one authoritative movie player, checked SetVTimerTime, StopVTimer and GetVTimerTime to pinned timer state, and `sceAtracIsSecondBufferNeeded` to the pinned loaded ATRAC ID table. A 3,000,000-dispatch capture showed a 3D fight scene under `GAME OVER`; a later two-function AOT run reached 4,000,000 dispatches with one native entry call, 72 native hot-function calls and 2,691,037,391 interpreted instructions. It stopped at its bound without a new strict HLE stop; its final capture was black during a later transition. GE depth alias/completion and wider ATRAC ID-pool behavior remain unresolved. The primary AOT lane is unchanged. See [second-AOT continuation](../research/hot-aot-vtimer-read-2026-12-12.md). |
 | Module and imports | VERIFIED GP and 268 imports in 30 libraries |
 | Full exploratory generation | VERIFIED 1,015 local units; not fully compiled |
 | Native entry execution | VERIFIED 1,134 reviewed roots / 65,487 words. Calendar/libc time, checked virtual paths, callback targets, bounded cache writebacks, mode-zero volatile-memory try-lock, fixed system-language query, two exact-site `vi2uc.q` conversions and three scoped AV module requests execute. Guest-written callback and object vtable targets have exact source guards. Further inspected direct helpers and an object-update chain execute after the checked sibling tails. The next stop is missing direct function `0x0886546C`. One VBLANK controller read, sixteen display frames, fifteen GE lists and zero nonblack pixels. See [continuation evidence](../research/startup-vtables-2026-11-18.md#following-direct-helper-and-object-update). |
 | Exception boundaries | VERIFIED 55 generated BREAK sites retain terminal stops; no exception delivery or syscall fallback |
-| Android ARM64 build | VERIFIED framework, math, startup HLE and expanded primary entry probe compiled/linked; the timer-stop hybrid APK built, signed, installed and executed one native AOT entry with interpreter fallback under x86_64 ARM64 translation. Android's 100,000-dispatch bound precedes movie PTS, timer stop and the Windows 3D scene. Android current-PTS execution, new game pixels and physical ARM64 remain unverified. |
+| Android ARM64 build | VERIFIED framework, math, startup HLE and expanded primary entry probe compiled/linked; the two-function hybrid APK built, signed, installed and executed the native entry and hot function once each with interpreter fallback under x86_64 ARM64 translation. Android's 100,000-dispatch bound precedes movie PTS, timer stop and the Windows 3D scene. Android current-PTS execution, new game pixels and physical ARM64 remain unverified. |
 | Linux execution | VERIFIED startup-object, fixed-pool, language and event-flag checkpoints passed hosted CI |
-| Android host APK | VERIFIED synthetic SDL/Vulkan probe and separate signed ARM64 genuine hybrid APK. The latest device-tested timer-stop package includes the shared movie-player PTS bridge, checked virtual-timer setup/stop, ATRAC query bridge and one exact Tekken native AOT function with interpreter, ISO, FFmpeg, Vulkan and pinned fallback font. On an API 37 x86_64 AVD with ARM64 translation and 3 GiB guest RAM it revalidated the inputs, logged `native_aot_entry_calls=1` and interpreter fallback, and reached its 100,000-dispatch bound. The earlier fontless package rendered actual opening-logo pixels. The launcher has an original crimson mark, dark splash and condensed system text. Physical ARM64 remains untested. See [timer-stop continuation](../research/post-game-over-vtimer-stop-2026-12-12.md). |
+| Android host APK | VERIFIED synthetic SDL/Vulkan probe and separate signed ARM64 genuine hybrid APK. The latest device-tested package includes shared movie-player PTS, checked virtual-timer setup/stop/read, ATRAC query and two exact Tekken native AOT functions with interpreter, ISO, FFmpeg, Vulkan and pinned fallback font. On an API 37 x86_64 AVD with ARM64 translation and 3 GiB guest RAM it revalidated the inputs, logged `native_aot_entry_calls=1`, `native_hot_aot_calls=1` and interpreter fallback, and reached its 100,000-dispatch bound. The earlier fontless package rendered actual opening-logo pixels. The launcher has an original crimson mark, dark splash and condensed system text. Physical ARM64 remains untested. See [second-AOT continuation](../research/hot-aot-vtimer-read-2026-12-12.md). |
 | Host input | VERIFIED synthetic touch identity, stock coordinate and analog contracts; SDL gamepad/touch adapter compiled. Guest one-sample read consumes a VBLANK-produced pad snapshot in the native probe; game-running Android input wiring remains open. |
 | Android virtual device | VERIFIED official emulator API 37 x86_64 / 16 KiB and API 35 x86_64 / 4 KiB: APK installation, Vulkan pixels, touch, virtual controller, navigation overlays, three Home/resume cycles and 30-second advancing-frame intervals; API 35 setup limitations documented |
 | Physical Android device | BLOCKED: no physical ARM64 device/controller attached; hardware GPU/input behavior unverified |
-| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The later Windows hybrid passes movie teardown, VTimer setup, the ATRAC query and two timer stops, then renders distinct character/stage captures under `GAME OVER` text. The latest device-tested Android APK executed AOT and interpreter code to its 100,000-dispatch bound. Menus, playable gameplay, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
+| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The later Windows hybrid passes movie teardown, VTimer setup/read, the ATRAC query and two timer stops, then renders distinct character/stage captures under `GAME OVER` text. The latest device-tested Android APK executed two AOT functions and interpreter code to its 100,000-dispatch bound. Menus, playable gameplay, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
 | Ultrawide gameplay hooks / moveset packages | PLANNED; reference research only |
 
 Supported game-input identity is limited to the exact USA decrypted baseline.

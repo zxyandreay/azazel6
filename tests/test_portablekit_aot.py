@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from test_elf import ROOT, fixture
 from elf import ValidationError
-from portablekit_aot import checked_entry, main
+from portablekit_aot import checked_entry, checked_hot, main
 
 
 class PortableKitAotTests(unittest.TestCase):
@@ -30,3 +30,12 @@ class PortableKitAotTests(unittest.TestCase):
                 'instruction_addresses': list(range(0x08804124, 0x0880423c, 4))}):
             with self.assertRaisesRegex(ValidationError, 'CFG differs'):
                 checked_entry(FakeElf())
+
+    def test_hot_function_requires_complete_reviewed_cfg(self):
+        with patch('portablekit_aot.discover_entry', return_value={
+                'ranges': [[0x08AA2B40, 0x80]], 'instruction_words': 32,
+                'instruction_addresses': list(range(0x08AA2B40, 0x08AA2BC0, 4)),
+                'calls': {0x08AA2B84: 0x08B88E08},
+                'external_boundaries': [], 'break_traps': []}):
+            with self.assertRaisesRegex(ValidationError, 'Hot function CFG differs'):
+                checked_hot(object())

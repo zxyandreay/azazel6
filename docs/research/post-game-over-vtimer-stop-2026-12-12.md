@@ -46,7 +46,7 @@ This Android run did not reach the timer stop or later 3D scene; the package's
 
 **Unverified:** title and menu navigation, interactive combat and controls,
 audio output, Android post-movie rendering and physical ARM64 execution.
-The pinned runtime still lists nine unimplemented imports, including
-`sceKernelGetVTimerTime` and `sceKernelDeleteVTimer`, which were not observed
-as new strict stops in this run. Further execution should remain bounded and
-address observed boundaries only.
+The next bounded Windows run reached `sceKernelGetVTimerTime`; a checked
+handler for that read and a second native Tekken function are documented in
+[the continuation](hot-aot-vtimer-read-2026-12-12.md). Further execution
+should remain bounded and address observed boundaries only.

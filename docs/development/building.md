@@ -114,9 +114,10 @@ report or game-derived code. Synthetic inspector regressions live in
 
 ## Optional Windows hybrid AOT checkpoint
 
-This isolated profile links one reviewed Tekken entry function into pinned
+This isolated profile links a reviewed Tekken entry function into pinned
 PortableKit while retaining its interpreter fallback and shared PSP/ISO/media/
-Vulkan host. The primary Yakumo probe remains separate. The compiler must be
+Vulkan host. A second reviewed hot function is opt-in. The primary Yakumo probe
+remains separate. The compiler must be
 the `psp_recomp.exe` built from the pinned PortableKit checkout. Supply the
 exact EBOOT and ISO locally; the commands below keep generated source, game
 captures and outputs in ignored `local/` paths. Choose fresh output paths on
@@ -135,13 +136,20 @@ exact-input report and source pin. `--require-aot` fails unless the native
 entry wrapper and interpreter both execute in the bounded real-input run.
 The result JSON distinguishes the AOT counter, fallback instruction count and
 Vulkan capture. See [the measured checkpoint](../research/hybrid-aot-portablekit-2026-11-21.md).
+To compile the second reviewed 224-byte function, regenerate into a fresh
+ignored output directory with `--hot-loop`, point `--aot-source` at that
+directory's `generated_entry.cpp`, and add `--require-hot-aot` alongside
+`--require-aot` to the bounded exact-ISO run. The generator checks the full
+function CFG and both registration sets; the runner requires a separate
+native hot-call counter. See [the measured two-function continuation](../research/hot-aot-vtimer-read-2026-12-12.md).
 For a bounded movie-call trace, add `--trace-mpeg --dispatches 250000`,
 `--trace-mpeg --dispatches 1000000`, or
 `--trace-mpeg --dispatches 2000000`, or
-`--trace-mpeg --dispatches 3000000` to an
+`--trace-mpeg --dispatches 3000000`, or
+`--trace-mpeg --dispatches 4000000` to an
 exact-ISO `render-game` command with a fresh local output path. The switch is
-rejected for other actions. The 1, 2 and 3 million-dispatch options have
-120-, 240- and 360-second host execution deadlines. The first attempt stalled
+rejected for other actions. The 1, 2, 3 and 4 million-dispatch options have
+120-, 240-, 360- and 480-second host execution deadlines. The first attempt stalled
 before the media-validation marker because the Windows FFmpeg DLLs were only in `bin/`.
 The profile build now copies the pinned DLLs beside the executable. See
 [the shared current-PTS continuation](../research/movie-player-bridge-2026-12-03.md).
