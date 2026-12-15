@@ -15,8 +15,9 @@ fallback beyond the previous 100,000-dispatch bound on an ARM64-translating
 x86_64 emulator. It reached 75.9 seconds guest time under a finite long-run
 cap before an intentional test stop. A virtual Cross button reached the
 game's checked PSP input buffer, while a later device capture was black.
-An earlier hybrid APK rendered the game's opening logo. Title, menus and
-physical ARM64 execution remain unverified.
+An earlier hybrid APK rendered the game's opening logo. A later Windows run
+captured the `PRESS START BUTTON` prompt and checked Start/Cross guest input;
+menus and physical ARM64 execution remain unverified.
 The later Windows hybrid passes movie Stop/Delete, a checked virtual-timer
 operation and an ATRAC second-buffer query. It renders a character scene,
 then later 3D fight scenes with `GAME OVER` text. The profile passes checked
@@ -78,6 +79,7 @@ playable combat remain unverified. See
 - [Post-game-over timer stop and later 3D scene](research/post-game-over-vtimer-stop-2026-12-12.md)
 - [Longer hybrid boot, Android guest input and shutdown](research/long-bound-input-shutdown-2026-12-14.md)
 - [Bounded Windows hybrid frame timeline](research/frame-timeline-2026-12-14.md)
+- [Title prompt and guest controller input](research/title-input-2026-12-15.md)
 - [Shared timer read and second native Tekken function](research/hot-aot-vtimer-read-2026-12-12.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)

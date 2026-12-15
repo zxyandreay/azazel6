@@ -143,8 +143,16 @@ def main(argv=None):
     p.add_argument("--require-hot-aot", action="store_true",
                    help="Also require measured execution of the reviewed hot Tekken function")
     p.add_argument("--trace-mpeg", action="store_true", help="Trace movie calls in a bounded exact-ISO rendered run")
-    p.add_argument("--capture-every", type=int, choices=[600, 1800],
+    p.add_argument("--capture-every", type=int, choices=[60, 120, 600, 1800],
                    help="Capture every N presented game frames during bounded rendering")
+    p.add_argument("--live-input", action="store_true",
+                   help="Read appended virtual-pad actions from the private output input-live.txt")
+    p.add_argument("--press-start-frame", type=int, choices=[600, 840, 6000, 7200],
+                   help="Press virtual Start at the named frame")
+    p.add_argument("--press-cross-frame", type=int, choices=[600, 900, 6000, 7200],
+                   help="Press virtual Cross at the named frame")
+    p.add_argument("--hold-frames", type=int, choices=[4, 120], default=4,
+                   help="Virtual button hold length in presented frames; default 4")
     p.add_argument("--dispatches", type=int, choices=[100000, 250000, 1000000, 2000000, 3000000, 4000000, 6000000], default=100000,
                    help="Bounded visual dispatch budget; default 100000")
     args = p.parse_args(argv)
@@ -160,6 +168,14 @@ def main(argv=None):
         raise ValueError("--trace-mpeg needs a bounded exact-ISO rendered game run")
     if args.capture_every is not None and (args.action != "render-game" or args.iso is None):
         raise ValueError("--capture-every needs a bounded exact-ISO rendered game run")
+    if args.live_input and (args.action != "render-game" or args.iso is None):
+        raise ValueError("--live-input needs a bounded exact-ISO rendered game run")
+    if args.press_start_frame is not None and (args.action != "render-game" or args.iso is None):
+        raise ValueError("--press-start-frame needs a bounded exact-ISO rendered game run")
+    if args.press_cross_frame is not None and (args.action != "render-game" or args.iso is None):
+        raise ValueError("--press-cross-frame needs a bounded exact-ISO rendered game run")
+    if args.hold_frames != 4 and args.press_start_frame is None and args.press_cross_frame is None:
+        raise ValueError("--hold-frames needs a bounded virtual button press")
     if args.ffmpeg != "OFF" and args.action != "build":
         raise ValueError("--ffmpeg is only valid for build")
     if args.renderer and args.action != "build":
@@ -258,6 +274,19 @@ def main(argv=None):
             timeline_dir.mkdir()
             env["AZAZEL6_EVAL_SCREENSHOT_DIR"] = str(timeline_dir)
             env["AZAZEL6_EVAL_SCREENSHOT_EVERY"] = str(args.capture_every)
+        scripted_presses = []
+        if args.press_start_frame is not None:
+            scripted_presses.append(f"{args.press_start_frame}:pad start {args.hold_frames}")
+        if args.press_cross_frame is not None:
+            scripted_presses.append(f"{args.press_cross_frame}:pad a {args.hold_frames}")
+        if scripted_presses:
+            env["AZAZEL6_EVAL_INPUT_SCRIPT"] = ";".join(scripted_presses)
+            env["AZAZEL6_EVAL_TRACE_PAD"] = "1"
+        if args.live_input:
+            live_path = output / "input-live.txt"
+            live_path.write_text("")
+            env["AZAZEL6_EVAL_INPUT_LIVE"] = str(live_path)
+            env["AZAZEL6_EVAL_TRACE_PAD"] = "1"
     else:
         env = probe_environment(output, build)
     with (output / "execution.log").open("w", encoding="utf-8") as log:

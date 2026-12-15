@@ -14,7 +14,9 @@ also received a virtual Cross button through its checked `sceCtrl` buffer in
 a separate short-bound Android run. Its scoped
 CancelWakeup handler also cleared 17 pending wakeups in an earlier run and
 accepted an observed call with interrupts disabled. An earlier fontless
-hybrid APK rendered the actual opening logo. Title, menus, gameplay and
+hybrid APK rendered the actual opening logo. A later Windows run captured the
+`PRESS START BUTTON` prompt and observed Start/Cross in `user_main`'s checked
+PSP input buffer. Menus, gameplay and
 physical ARM64 behavior remain
 unverified. A shared movie-player bridge passes the former current-PTS stop
 on Windows. A later 2,000,000-dispatch run measured one native AOT call and
@@ -35,7 +37,8 @@ natively 72 times in the exact-ISO Windows hybrid alongside the AOT entry and
 2,691,037,391 interpreted instructions. A later 6,000,000-dispatch run logged
 108 hot native calls and 4,303,411,260 interpreted instructions, exiting
 cleanly after the profile matched PortableKit's network shutdown. Its final
-frame was black; the title and menus remain unverified.
+frame was black. A later input run captured the title prompt; menus remain
+unverified.
 
 A separate bounded frame timeline sampled the Windows hybrid game target every
 600 presented frames: actual 3D `GAME OVER` at frames 6,000 and 6,600,

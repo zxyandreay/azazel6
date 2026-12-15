@@ -1,5 +1,14 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-15 Windows title prompt and guest input.** A clean bounded
+exact-ISO hybrid run captured `PRESS START BUTTON` after a four-frame Start tap
+reached the game's checked PSP input buffer. A scoped trace identified
+`user_main` (UID 258) at guest PC `0x08B89088` reading both Start and Cross.
+Later captured versus and `GAME OVER` imagery is part of an idle launch path;
+it does not prove playable combat. No main menu, game-mode list or character
+selection has been verified; Android title output remains unverified. See
+[title-input evidence](../research/title-input-2026-12-15.md).
+
 **VERIFIED, 2026-12-14 longer hybrid and Android guest input.** The exact-ISO
 two-function Windows hybrid reached a 6,000,000-dispatch bound with one native
 entry call, 108 native hot-function calls and 4,303,411,260 interpreted

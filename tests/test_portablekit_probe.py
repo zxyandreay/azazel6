@@ -99,6 +99,15 @@ class PortableKitProbeTests(unittest.TestCase):
             main(['run', 'local/game/EBOOT.BIN', '--trace-mpeg'])
         with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
             main(['run', 'local/game/EBOOT.BIN', '--capture-every', '600'])
+        with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
+            main(['run', 'local/game/EBOOT.BIN', '--live-input'])
+        with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
+            main(['run', 'local/game/EBOOT.BIN', '--press-start-frame', '6000'])
+        with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
+            main(['run', 'local/game/EBOOT.BIN', '--press-cross-frame', '600'])
+        with self.assertRaisesRegex(ValueError, 'bounded virtual button press'):
+            main(['render-game', 'local/game/EBOOT.BIN', '--iso', 'local/unused.iso',
+                  '--hold-frames', '120'])
 
     def test_media_preflight_refuses_size_hash_and_deadline(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'local') as directory:

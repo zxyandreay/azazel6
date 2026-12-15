@@ -21,6 +21,11 @@ counted 11,240 `sceDisplaySetFrameBuf` calls and 37,473
 `sceDisplayWaitVblankStartCB` calls, so the sampled black output does not mean
 the entire guest stopped.
 
+Subsequent input tests showed the `GAME OVER` imagery can occur in the idle
+launch sequence; it is not evidence of interactive combat. The game also
+displayed a `PRESS START BUTTON` prompt after guest Start input. See
+[title-input evidence](title-input-2026-12-15.md).
+
 The report, log and BMPs remain ignored under
 `local/portablekit-frame-timeline-2026-12-14/`. This is Windows hybrid game
 evidence, not Android rendering or title-screen proof. The next graphics

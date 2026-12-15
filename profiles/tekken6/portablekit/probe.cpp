@@ -125,21 +125,29 @@ constexpr Nid nids[] = {
 #include "nid_table.inc"
 };
 void register_research_hle(portablekit::HleRegistrar& hle) {
-#ifdef __ANDROID__
     // Observe the sample the shared controller HLE actually writes for the
     // game. Forward the original handler once; this owns no pad or PSP state.
     if (auto read = hle.bound_function("sceCtrl", 0x1F803938u)) {
         hle.bind("sceCtrl", 0x1F803938u,
                  [read = std::move(read)](auto& rt, auto& c) {
             const auto address = c.gpr[4];
+            const auto caller_uid = portablekit::kernel().current_uid();
+            const auto caller_pc = c.pc;
             read(rt, c);
             if (!rt.memory().contains(address, 8u)) return;
             const auto buttons = rt.memory().load32(address + 4u);
             static std::uint32_t previous = 0xFFFFFFFFu;
-            if (buttons != previous) {
+#ifdef __ANDROID__
+            constexpr bool trace_game_pad = true;
+#else
+            const bool trace_game_pad = portablekit::env("TRACE_PAD") != nullptr;
+#endif
+            if (trace_game_pad && buttons != previous) {
                 previous = buttons;
-                std::cout << "[game_pad] buttons=" << psprecomp::hex32(buttons) << '\n';
+                std::cout << "[game_pad] buttons=" << psprecomp::hex32(buttons)
+                          << " uid=" << caller_uid << " pc=" << psprecomp::hex32(caller_pc) << '\n';
             }
+#ifdef __ANDROID__
             static std::uint64_t next_progress_us = 15'000'000u;
             const auto now_us = portablekit::kernel().now_us();
             if (now_us >= next_progress_us) {
@@ -148,9 +156,9 @@ void register_research_hle(portablekit::HleRegistrar& hle) {
                 next_progress_us = now_us <= std::numeric_limits<std::uint64_t>::max() - interval_us
                     ? now_us + interval_us : std::numeric_limits<std::uint64_t>::max();
             }
+#endif
         });
     }
-#endif
     hle.bind("ThreadManForUser", 0xFCCFAD26u, [](auto&, auto& c) {
         auto& kernel = portablekit::kernel();
         // Cancelling queued wakeups does not wait or dispatch. The PSP HLE

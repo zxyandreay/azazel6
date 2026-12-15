@@ -7,7 +7,8 @@ must supply compatible files from their own game copy.
 
 **Status (2026-12-14): a genuine hybrid Android ARM64 debug APK is built,
 signed and installed; Milestones 003 and 004 remain in progress. The game is
-not playable and the title screen and menus have not been reached.** The APK
+not playable; Windows hybrid captures reached a `PRESS START BUTTON` prompt,
+but menus have not been verified.** The APK
 links two reviewed Tekken 6 USA functions as ARM64 code into the shared
 PortableKit interpreter, PSP kernel, ISO, FFmpeg and Vulkan runtime. It
 contains no game files. On an x86_64 emulator with ARM64 translation and 3 GiB
@@ -17,7 +18,7 @@ entry and second hot function once each, and continued past the previous
 4-billion-dispatch cap. A controller test also delivered Cross into the game's
 checked PSP input buffer. An earlier hybrid APK rendered the actual Bandai Namco
 Games opening logo on the same translated emulator. Neither run establishes
-physical ARM64 device behavior or title-screen boot. See the
+physical ARM64 device behavior or Android title-screen boot. See the
 [latest hybrid continuation](docs/research/long-bound-input-shutdown-2026-12-14.md).
 
 ## What works
@@ -55,6 +56,10 @@ physical ARM64 device behavior or title-screen boot. See the
   advanced beyond the old 100,000 guard. A virtual Cross button reached the
   game's `sceCtrl` buffer. A later device capture was black; Android post-movie
   graphics and current-PTS execution remain unverified.
+- Windows exact-ISO title-prompt capture and checked game input from `user_main`:
+  Start and Cross reached the PSP controller buffer. Bounded presses did not
+  establish main-menu, mode-selection or character-select navigation. See
+  [title-input evidence](docs/research/title-input-2026-12-15.md).
 - An original crimson launcher mark and dark Android splash theme with
   condensed system text; game menus and artwork are unchanged.
 - A separate primary AOT research lane with bounded thread, display/VBLANK and

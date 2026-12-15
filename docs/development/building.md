@@ -162,6 +162,16 @@ game-target capture hook and summarizes the BMPs in `execution.json`; all
 captures stay under the ignored local output directory. See
 [the measured timeline](../research/frame-timeline-2026-12-14.md).
 
+For bounded controller diagnostics, `--press-start-frame 600` or
+`--press-cross-frame 900` injects a four-frame virtual pad tap at a presented
+frame; `--hold-frames 120` is an explicit longer hold. Add `--capture-every
+120` to inspect the response. `--live-input` instead creates an ignored
+`input-live.txt` in the output directory; append lines such as
+`0:pad start 4` using **LF-only** line endings while the bounded run is active.
+These options require an exact-ISO rendered run. The runner logs the renderer
+pad and the profile's checked guest controller sample when tracing is active.
+See [title-input evidence](../research/title-input-2026-12-15.md).
+
 The Windows bundled FFmpeg probe keeps `avcodec-61.dll`, `avutil-59.dll` and
 `swresample-5.dll` beside `bin/Release/azazel6_portablekit_probe.exe` after
 each build. No `avcodec-59.dll` is used by the pinned FFmpeg 7.1.5 build. If a
