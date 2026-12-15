@@ -43,6 +43,27 @@ def probe_environment(output, build=None, trace_mpeg=False):
     return env
 
 
+def checked_input_plan(path):
+    """Admit a small private sequence of bounded virtual-pad taps."""
+    path = local_output(path)
+    if not path.is_file() or path.stat().st_size > 4096:
+        raise ValueError("Input plan is missing or exceeds 4096 bytes")
+    actions = []
+    previous_frame = -1
+    for line in path.read_text(encoding="ascii").splitlines():
+        match = re.fullmatch(r"([0-9]{1,5}) (start|a|b|dpup|dpdown|dpleft|dpright)", line)
+        if match is None:
+            raise ValueError("Input plan has an unsupported action")
+        frame = int(match.group(1))
+        if frame <= previous_frame or frame > 30000 or len(actions) >= 32:
+            raise ValueError("Input plan frames must increase within a 32-step, 30000-frame bound")
+        actions.append(f"{frame}:pad {match.group(2)} 4")
+        previous_frame = frame
+    if not actions:
+        raise ValueError("Input plan is empty")
+    return ";".join(actions)
+
+
 def validate_media(path, profile, deadline):
     """Preflight the exact disc before creating output or starting the guest."""
     if path.stat().st_size != profile['media']['size']:
@@ -147,8 +168,12 @@ def main(argv=None):
                    help="Capture every N presented game frames during bounded rendering")
     p.add_argument("--live-input", action="store_true",
                    help="Read appended virtual-pad actions from the private output input-live.txt")
+    p.add_argument("--input-plan", type=Path,
+                   help="Private local file of ascending 'frame button' taps for bounded game navigation")
     p.add_argument("--press-start-frame", type=int, choices=[600, 840, 6000, 7200],
                    help="Press virtual Start at the named frame")
+    p.add_argument("--press-second-start-frame", type=int, choices=[900, 960, 1020],
+                   help="Press virtual Start again inside the observed title-prompt window")
     p.add_argument("--press-cross-frame", type=int, choices=[600, 900, 6000, 7200],
                    help="Press virtual Cross at the named frame")
     p.add_argument("--hold-frames", type=int, choices=[4, 120], default=4,
@@ -170,8 +195,17 @@ def main(argv=None):
         raise ValueError("--capture-every needs a bounded exact-ISO rendered game run")
     if args.live_input and (args.action != "render-game" or args.iso is None):
         raise ValueError("--live-input needs a bounded exact-ISO rendered game run")
+    if args.input_plan is not None and (args.action != "render-game" or args.iso is None):
+        raise ValueError("--input-plan needs a bounded exact-ISO rendered game run")
+    if args.input_plan is not None and (args.press_start_frame is not None or
+                                        args.press_second_start_frame is not None or
+                                        args.press_cross_frame is not None):
+        raise ValueError("--input-plan cannot be combined with fixed button taps")
     if args.press_start_frame is not None and (args.action != "render-game" or args.iso is None):
         raise ValueError("--press-start-frame needs a bounded exact-ISO rendered game run")
+    if args.press_second_start_frame is not None and (
+            args.press_start_frame is None or args.press_second_start_frame <= args.press_start_frame):
+        raise ValueError("--press-second-start-frame needs an earlier first Start tap")
     if args.press_cross_frame is not None and (args.action != "render-game" or args.iso is None):
         raise ValueError("--press-cross-frame needs a bounded exact-ISO rendered game run")
     if args.hold_frames != 4 and args.press_start_frame is None and args.press_cross_frame is None:
@@ -191,6 +225,7 @@ def main(argv=None):
         validate(args.input, profile)
     validation_deadline = time.monotonic() + 240 if args.iso else None
     media_sha = validate_media(args.iso, profile, validation_deadline) if args.iso else None
+    input_script = checked_input_plan(args.input_plan) if args.input_plan is not None else None
     revision = checked_source(args.source)
     build = local_output(args.build)
     if args.action == "build":
@@ -277,10 +312,15 @@ def main(argv=None):
         scripted_presses = []
         if args.press_start_frame is not None:
             scripted_presses.append(f"{args.press_start_frame}:pad start {args.hold_frames}")
+        if args.press_second_start_frame is not None:
+            scripted_presses.append(f"{args.press_second_start_frame}:pad start {args.hold_frames}")
         if args.press_cross_frame is not None:
             scripted_presses.append(f"{args.press_cross_frame}:pad a {args.hold_frames}")
         if scripted_presses:
             env["AZAZEL6_EVAL_INPUT_SCRIPT"] = ";".join(scripted_presses)
+            env["AZAZEL6_EVAL_TRACE_PAD"] = "1"
+        if input_script is not None:
+            env["AZAZEL6_EVAL_INPUT_SCRIPT"] = input_script
             env["AZAZEL6_EVAL_TRACE_PAD"] = "1"
         if args.live_input:
             live_path = output / "input-live.txt"

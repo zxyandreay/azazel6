@@ -5,10 +5,10 @@ ARM64 port of Tekken 6 for PSP.** Azazel6 recompiles reviewed Allegrex/MIPS
 functions ahead of time and uses a PSP interpreter for uncovered code. Users
 must supply compatible files from their own game copy.
 
-**Status (2026-12-14): a genuine hybrid Android ARM64 debug APK is built,
-signed and installed; Milestones 003 and 004 remain in progress. The game is
-not playable; Windows hybrid captures reached a `PRESS START BUTTON` prompt,
-but menus have not been verified.** The APK
+**Status (2026-12-15): a genuine hybrid Android ARM64 debug APK is built,
+signed and installed; Milestones 003 and 004 remain in progress. A controlled
+Windows hybrid run reached the main menu, Arcade Battle character select and
+an actual Alisa versus Panda match. Android menus and gameplay are unverified.** The APK
 links two reviewed Tekken 6 USA functions as ARM64 code into the shared
 PortableKit interpreter, PSP kernel, ISO, FFmpeg and Vulkan runtime. It
 contains no game files. On an x86_64 emulator with ARM64 translation and 3 GiB
@@ -47,8 +47,12 @@ physical ARM64 device behavior or Android title-screen boot. See the
   frames 6,000 and 6,600, then black targets at samples from 7,200 through
   10,800; the guest kept running. See the
   [frame timeline](docs/research/frame-timeline-2026-12-14.md).
-  Menus and interactive combat remain
-  unverified.
+  A later controlled run entered the main menu, selected Alisa in Arcade
+  Battle, rendered a live match against Panda, and opened its pause menu with
+  Start. It logged one native entry call, 72 native hot-function calls and
+  5.20 billion interpreted instructions. The profile save failed at
+  unimplemented secure savedata mode 13. See the
+  [Arcade Battle evidence](docs/research/arcade-battle-windows-2026-12-15.md).
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,
   FFmpeg decoding, Vulkan rendering and a pinned fallback CJK font. Both AOT
   counters and interpreter fallback ran on a 3 GiB ARM64-translating x86_64
@@ -56,10 +60,10 @@ physical ARM64 device behavior or Android title-screen boot. See the
   advanced beyond the old 100,000 guard. A virtual Cross button reached the
   game's `sceCtrl` buffer. A later device capture was black; Android post-movie
   graphics and current-PTS execution remain unverified.
-- Windows exact-ISO title-prompt capture and checked game input from `user_main`:
-  Start and Cross reached the PSP controller buffer. Bounded presses did not
-  establish main-menu, mode-selection or character-select navigation. See
-  [title-input evidence](docs/research/title-input-2026-12-15.md).
+- Windows exact-ISO title, profile, main-menu and Arcade Battle navigation:
+  Start, Cross, D-pad and Square reached `user_main`'s checked PSP controller
+  buffer. D-pad changed the character selection; Start opened the in-fight
+  pause menu. A causal player attack and other mode entries remain unverified.
 - An original crimson launcher mark and dark Android splash theme with
   condensed system text; game menus and artwork are unchanged.
 - A separate primary AOT research lane with bounded thread, display/VBLANK and
@@ -70,16 +74,14 @@ physical ARM64 device behavior or Android title-screen boot. See the
 
 The long-term product is a dedicated Android application. Startup still needs
 correct movie-player, ATRAC, GE and kernel behavior. Performance relative to
-PPSSPP is unmeasured. Physical Android hardware, game audio, controls, title
-screen and gameplay remain unverified.
+PPSSPP is unmeasured. Physical Android hardware, game audio, Android title
+screen and Android gameplay remain unverified.
 
 **Current limits:** the latest tested Android run reached 75.9 seconds of
 guest time before an intentional smoke-test stop, still before title boot.
-The longer Windows hybrid passes
-movie teardown, virtual-timer setup, the ATRAC second-buffer query, timer
-stops and a checked timer read, then reaches a 6,000,000-dispatch limit. The
-later captured frame was black during a transition; an earlier run showed a
-3D `GAME OVER` scene.
+The longer Windows hybrid reaches Arcade Battle gameplay, but secure profile
+saving and tested player combat actions remain open. The tested Android package
+has not reached this Windows checkpoint.
 The primary AOT lane is maintained separately and still stops at a missing
 direct function. See [progress](docs/project/progress.md) and the
 [second-AOT continuation](docs/research/hot-aot-vtimer-read-2026-12-12.md).
@@ -124,6 +126,7 @@ synthetic Vulkan/input diagnostic. Its APK does not run Tekken 6.
 - [Shared movie-player continuation](docs/research/movie-player-bridge-2026-12-03.md)
 - [Post-movie 3D scene and ATRAC boundary](docs/research/post-movie-vtimer-2026-12-10.md)
 - [ATRAC query and later 3D scene](docs/research/post-movie-atrac-query-2026-12-10.md)
+- [Controlled Windows Arcade Battle](docs/research/arcade-battle-windows-2026-12-15.md)
 - [Hybrid Android build instructions](docs/development/android-game.md)
 - [Roadmap](docs/project/roadmap.md)
 - [Milestone 001 evidence](docs/milestones/001-project-foundation.md)

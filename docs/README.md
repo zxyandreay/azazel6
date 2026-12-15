@@ -1,6 +1,6 @@
 # Azazel6 technical knowledge base
 
-Reviewed 2026-12-14. Evidence labels apply to individual claims:
+Reviewed 2026-12-15. Evidence labels apply to individual claims:
 
 - **VERIFIED:** inspected source/bytes or reproduced execution/test in this project.
 - **DOCUMENTED:** reported by a reference project, not reproduced here.
@@ -16,17 +16,22 @@ x86_64 emulator. It reached 75.9 seconds guest time under a finite long-run
 cap before an intentional test stop. A virtual Cross button reached the
 game's checked PSP input buffer, while a later device capture was black.
 An earlier hybrid APK rendered the game's opening logo. A later Windows run
-captured the `PRESS START BUTTON` prompt and checked Start/Cross guest input;
-menus and physical ARM64 execution remain unverified.
+used checked Start/Cross/D-pad input to reach profile creation, the main menu,
+Arcade Battle character select and a live Alisa versus Panda match. Start
+opened the in-fight pause menu. Android menus, combat and physical ARM64
+execution remain unverified.
 The later Windows hybrid passes movie Stop/Delete, a checked virtual-timer
 operation and an ATRAC second-buffer query. It renders a character scene,
 then later 3D fight scenes with `GAME OVER` text. The profile passes checked
 timer stop/read calls; a second real Tekken function ran natively 108 times
-in a clean 6,000,000-dispatch Windows hybrid. Menus and
-playable combat remain unverified. See
+in a clean 6,000,000-dispatch Windows hybrid. A separate controlled run logged
+72 native hot-function calls and 5.20 billion interpreted instructions while
+entering Arcade Battle. Secure savedata failed, and a causal player attack
+remains unverified. See
 [progress](project/progress.md),
 [second-AOT continuation](research/hot-aot-vtimer-read-2026-12-12.md) and
-[long-bound Android continuation](research/long-bound-input-shutdown-2026-12-14.md).
+[long-bound Android continuation](research/long-bound-input-shutdown-2026-12-14.md),
+plus [controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-15.md).
 
 ## Project
 
@@ -80,6 +85,7 @@ playable combat remain unverified. See
 - [Longer hybrid boot, Android guest input and shutdown](research/long-bound-input-shutdown-2026-12-14.md)
 - [Bounded Windows hybrid frame timeline](research/frame-timeline-2026-12-14.md)
 - [Title prompt and guest controller input](research/title-input-2026-12-15.md)
+- [Controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-15.md)
 - [Shared timer read and second native Tekken function](research/hot-aot-vtimer-read-2026-12-12.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)

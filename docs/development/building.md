@@ -164,13 +164,19 @@ captures stay under the ignored local output directory. See
 
 For bounded controller diagnostics, `--press-start-frame 600` or
 `--press-cross-frame 900` injects a four-frame virtual pad tap at a presented
-frame; `--hold-frames 120` is an explicit longer hold. Add `--capture-every
-120` to inspect the response. `--live-input` instead creates an ignored
+frame. `--press-second-start-frame 960` follows a first Start tap inside the
+observed title-prompt window; `--hold-frames 120` is an explicit longer hold.
+Add `--capture-every 120` to inspect the response. For a reproducible private
+sequence, put ascending `frame button` lines in a file under `local/`, such
+as `600 start` and `960 start`, then pass `--input-plan local/plan.txt`. The
+runner accepts at most 32 four-frame taps within 30,000 frames and limits
+buttons to Start, Cross (`a`), Circle (`b`) and the four D-pad directions.
+`--live-input` also creates an ignored
 `input-live.txt` in the output directory; append lines such as
 `0:pad start 4` using **LF-only** line endings while the bounded run is active.
 These options require an exact-ISO rendered run. The runner logs the renderer
 pad and the profile's checked guest controller sample when tracing is active.
-See [title-input evidence](../research/title-input-2026-12-15.md).
+See [controlled Arcade Battle evidence](../research/arcade-battle-windows-2026-12-15.md).
 
 The Windows bundled FFmpeg probe keeps `avcodec-61.dll`, `avutil-59.dll` and
 `swresample-5.dll` beside `bin/Release/azazel6_portablekit_probe.exe` after

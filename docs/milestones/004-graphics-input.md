@@ -1,5 +1,13 @@
 # Milestone 004: graphics and input
 
+**VERIFIED, 2026-12-15 Windows controlled fight rendering.** The exact-ISO
+hybrid showed actual main-menu and character-select transitions followed by
+Alisa versus Panda in Arcade Battle Stage 1. The match timer and health
+changed, and Start opened the fight pause screen. Square reached the guest
+input buffer, but its causal combat effect is unverified. Android game menus
+and fight rendering remain open. See
+[Arcade Battle evidence](../research/arcade-battle-windows-2026-12-15.md).
+
 **VERIFIED 2026-12-02 Android shell and startup:** the hybrid APK's original
 crimson launcher/splash rendered on the translated AVD. Its guest passed the
 previous CancelWakeup guard and reached a bounded dispatch limit; this run
@@ -30,7 +38,8 @@ worker threads now wait on their shared event flag. See [handoff evidence](../re
 This is a dependency handoff, not completion of Milestone 003. Its title-screen
 gate remains open: display events and graphics integration are now required to
 continue toward it. Filesystem, module-loading and additional kernel contracts
-remain Milestone 003 work when observed. Neither milestone has a playable result.
+remain Milestone 003 work when observed. This earlier handoff did not have a
+playable result; the later controlled Windows match is recorded above.
 
 A separate optional PortableKit Windows Vulkan contract verifies synthetic colored
 stripes and 139,264 pixel/padding words by GPU readback. It does not execute the

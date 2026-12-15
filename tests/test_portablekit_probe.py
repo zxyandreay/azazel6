@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 from test_elf import ROOT, fixture
 from elf import ValidationError
-from portablekit_probe import aot_execution_counters, checked_source, clear_packet, main, probe_environment, summarize_bmp, validate_media
+from portablekit_probe import aot_execution_counters, checked_input_plan, checked_source, clear_packet, main, probe_environment, summarize_bmp, validate_media
 
 
 class PortableKitProbeTests(unittest.TestCase):
@@ -102,12 +102,30 @@ class PortableKitProbeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
             main(['run', 'local/game/EBOOT.BIN', '--live-input'])
         with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
+            main(['run', 'local/game/EBOOT.BIN', '--input-plan', 'local/unused.txt'])
+        with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
             main(['run', 'local/game/EBOOT.BIN', '--press-start-frame', '6000'])
         with self.assertRaisesRegex(ValueError, 'bounded exact-ISO'):
             main(['run', 'local/game/EBOOT.BIN', '--press-cross-frame', '600'])
         with self.assertRaisesRegex(ValueError, 'bounded virtual button press'):
             main(['render-game', 'local/game/EBOOT.BIN', '--iso', 'local/unused.iso',
                   '--hold-frames', '120'])
+        with self.assertRaisesRegex(ValueError, 'first Start'):
+            main(['render-game', 'local/game/EBOOT.BIN', '--iso', 'local/unused.iso',
+                  '--press-second-start-frame', '960'])
+
+    def test_private_input_plan_is_bounded_and_explicit(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'local') as directory:
+            path = Path(directory) / 'plan.txt'
+            path.write_text('600 start\n960 start\n1500 a\n1800 dpdown\n')
+            self.assertEqual(checked_input_plan(path),
+                             '600:pad start 4;960:pad start 4;1500:pad a 4;1800:pad dpdown 4')
+            for invalid in ('600 start\n600 a\n', '600 start\n599 a\n',
+                            '600 start 120\n', '31000 start\n', '600 quit\n', ''):
+                with self.subTest(invalid=invalid):
+                    path.write_text(invalid)
+                    with self.assertRaises(ValueError):
+                        checked_input_plan(path)
 
     def test_media_preflight_refuses_size_hash_and_deadline(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'local') as directory:

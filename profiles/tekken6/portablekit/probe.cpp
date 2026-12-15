@@ -133,6 +133,12 @@ void register_research_hle(portablekit::HleRegistrar& hle) {
             const auto address = c.gpr[4];
             const auto caller_uid = portablekit::kernel().current_uid();
             const auto caller_pc = c.pc;
+            const auto caller_ra = c.gpr[31];
+            const auto guest_sp = c.gpr[29];
+            const auto outer_ra = caller_ra == 0x08ADFF2Cu &&
+                guest_sp <= std::numeric_limits<std::uint32_t>::max() - 0x18u &&
+                rt.memory().contains(guest_sp + 0x14u, 4u)
+                ? rt.memory().load32(guest_sp + 0x14u) : 0u;
             read(rt, c);
             if (!rt.memory().contains(address, 8u)) return;
             const auto buttons = rt.memory().load32(address + 4u);
@@ -145,7 +151,9 @@ void register_research_hle(portablekit::HleRegistrar& hle) {
             if (trace_game_pad && buttons != previous) {
                 previous = buttons;
                 std::cout << "[game_pad] buttons=" << psprecomp::hex32(buttons)
-                          << " uid=" << caller_uid << " pc=" << psprecomp::hex32(caller_pc) << '\n';
+                          << " uid=" << caller_uid << " pc=" << psprecomp::hex32(caller_pc)
+                          << " ra=" << psprecomp::hex32(caller_ra)
+                          << " outer_ra=" << psprecomp::hex32(outer_ra) << '\n';
             }
 #ifdef __ANDROID__
             static std::uint64_t next_progress_us = 15'000'000u;

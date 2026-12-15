@@ -1,12 +1,20 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-15 Windows menu and Arcade Battle.** Checked guest Start,
+Cross and D-pad taps traversed profile setup, the actual main menu and Arcade
+Battle character select, then rendered a live Alisa versus Panda match. Start
+opened the in-fight pause menu. Profile save failed at unimplemented secure
+savedata mode 13; Android title/menu/gameplay and persistent saving remain
+open. See [controlled Arcade evidence](../research/arcade-battle-windows-2026-12-15.md).
+
 **VERIFIED, 2026-12-15 Windows title prompt and guest input.** A clean bounded
 exact-ISO hybrid run captured `PRESS START BUTTON` after a four-frame Start tap
 reached the game's checked PSP input buffer. A scoped trace identified
 `user_main` (UID 258) at guest PC `0x08B89088` reading both Start and Cross.
 Later captured versus and `GAME OVER` imagery is part of an idle launch path;
-it does not prove playable combat. No main menu, game-mode list or character
-selection has been verified; Android title output remains unverified. See
+it does not prove playable combat. At this checkpoint no main menu, game-mode
+list or character selection had been verified; Android title output remains
+unverified. See
 [title-input evidence](../research/title-input-2026-12-15.md).
 
 **VERIFIED, 2026-12-14 longer hybrid and Android guest input.** The exact-ISO
