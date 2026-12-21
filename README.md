@@ -5,10 +5,11 @@ ARM64 port of Tekken 6 for PSP.** Azazel6 recompiles reviewed Allegrex/MIPS
 functions ahead of time and uses a PSP interpreter for uncovered code. Users
 must supply compatible files from their own game copy.
 
-**Status (2026-12-15): a genuine hybrid Android ARM64 debug APK is built,
+**Status (2026-12-21): a genuine hybrid Android ARM64 debug APK is built,
 signed and installed; Milestones 003 and 004 remain in progress. A controlled
 Windows hybrid run reached the main menu, Arcade Battle character select and
-an actual Alisa versus Panda match. Android menus and gameplay are unverified.** The APK
+an actual Alisa versus Panda match. Story Battle also opens its roster and
+Lars narrative path. Android menus and gameplay are unverified.** The APK
 links two reviewed Tekken 6 USA functions as ARM64 code into the shared
 PortableKit interpreter, PSP kernel, ISO, FFmpeg and Vulkan runtime. It
 contains no game files. On an x86_64 emulator with ARM64 translation and 3 GiB
@@ -63,7 +64,12 @@ physical ARM64 device behavior or Android title-screen boot. See the
 - Windows exact-ISO title, profile, main-menu and Arcade Battle navigation:
   Start, Cross, D-pad and Square reached `user_main`'s checked PSP controller
   buffer. D-pad changed the character selection; Start opened the in-fight
-  pause menu. A causal player attack and other mode entries remain unverified.
+  pause menu. A causal player attack and modes beyond Arcade and Story remain
+  unverified.
+- Story Battle was selected from the main menu and reached its character
+  roster and Lars narrative panels in two bounded Windows hybrid runs. A Story
+  fight has not been reached. See
+  [Story Battle evidence](docs/research/story-battle-windows-2026-12-21.md).
 - An original crimson launcher mark and dark Android splash theme with
   condensed system text; game menus and artwork are unchanged.
 - A separate primary AOT research lane with bounded thread, display/VBLANK and
@@ -127,6 +133,7 @@ synthetic Vulkan/input diagnostic. Its APK does not run Tekken 6.
 - [Post-movie 3D scene and ATRAC boundary](docs/research/post-movie-vtimer-2026-12-10.md)
 - [ATRAC query and later 3D scene](docs/research/post-movie-atrac-query-2026-12-10.md)
 - [Controlled Windows Arcade Battle](docs/research/arcade-battle-windows-2026-12-15.md)
+- [Windows Story Battle navigation](docs/research/story-battle-windows-2026-12-21.md)
 - [Hybrid Android build instructions](docs/development/android-game.md)
 - [Roadmap](docs/project/roadmap.md)
 - [Milestone 001 evidence](docs/milestones/001-project-foundation.md)

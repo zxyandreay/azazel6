@@ -1,5 +1,11 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-21 Windows Story Battle path.** Checked D-pad and Cross
+samples entered Story Battle from the main menu, showed its character roster
+and opened Lars's story sequence. Cross advanced narrative dialogue. Story
+combat and Android menus remain open. See
+[Story Battle evidence](../research/story-battle-windows-2026-12-21.md).
+
 **VERIFIED, 2026-12-15 Windows menu and Arcade Battle.** Checked guest Start,
 Cross and D-pad taps traversed profile setup, the actual main menu and Arcade
 Battle character select, then rendered a live Alisa versus Panda match. Start

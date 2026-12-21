@@ -1,6 +1,6 @@
 # Azazel6 technical knowledge base
 
-Reviewed 2026-12-15. Evidence labels apply to individual claims:
+Reviewed 2026-12-21. Evidence labels apply to individual claims:
 
 - **VERIFIED:** inspected source/bytes or reproduced execution/test in this project.
 - **DOCUMENTED:** reported by a reference project, not reproduced here.
@@ -19,7 +19,9 @@ An earlier hybrid APK rendered the game's opening logo. A later Windows run
 used checked Start/Cross/D-pad input to reach profile creation, the main menu,
 Arcade Battle character select and a live Alisa versus Panda match. Start
 opened the in-fight pause menu. Android menus, combat and physical ARM64
-execution remain unverified.
+execution remain unverified. A subsequent Windows Story Battle run selected
+the mode, its character roster and Lars's narrative screens; Story combat
+has not been reached.
 The later Windows hybrid passes movie Stop/Delete, a checked virtual-timer
 operation and an ATRAC second-buffer query. It renders a character scene,
 then later 3D fight scenes with `GAME OVER` text. The profile passes checked
@@ -86,6 +88,7 @@ plus [controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-1
 - [Bounded Windows hybrid frame timeline](research/frame-timeline-2026-12-14.md)
 - [Title prompt and guest controller input](research/title-input-2026-12-15.md)
 - [Controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-15.md)
+- [Windows Story Battle navigation](research/story-battle-windows-2026-12-21.md)
 - [Shared timer read and second native Tekken function](research/hot-aot-vtimer-read-2026-12-12.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)

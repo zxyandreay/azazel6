@@ -46,6 +46,13 @@ instructions. Secure profile save failed at unsupported savedata mode 13;
 other modes, causal player attacks and Android gameplay remain open. See
 [Arcade Battle evidence](../research/arcade-battle-windows-2026-12-15.md).
 
+Two further bounded Windows hybrid runs selected Story Battle from the main
+menu. One reached its character roster and the other confirmed Lars and
+advanced his story dialogue. The runs recorded one native AOT entry each,
+40 and 41 native hot calls, and 5.07 and 5.03 billion interpreted
+instructions, respectively. Story combat was not reached. See
+[Story Battle evidence](../research/story-battle-windows-2026-12-21.md).
+
 A separate bounded frame timeline sampled the Windows hybrid game target every
 600 presented frames: actual 3D `GAME OVER` at frames 6,000 and 6,600,
 followed by black samples from 7,200 through 10,800 while the guest continued.
