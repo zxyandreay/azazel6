@@ -63,7 +63,8 @@ the game's unsaved-progress confirmation. Story Battle then opened its intro,
 character roster and Lars's first narrative panel. Several Cross presses
 reached guest input, but the panel did not visibly advance. The app remained
 alive while the frame watchdog reported more than 426 seconds without a new
-frame after frame 4339. See
+frame after frame 4339. A later watchdog entry counted 4443 frames, showing
+that presentation resumed; no later Story scene was confirmed. See
 [Android Story boundary](../research/android-story-navigation-2026-12-21.md).
 
 Two further bounded Windows hybrid runs selected Story Battle from the main
@@ -125,7 +126,7 @@ See [timeline evidence](../research/frame-timeline-2026-12-14.md).
 | Host input | VERIFIED synthetic touch identity, stock coordinate and analog contracts; SDL gamepad/touch adapter compiled. A translated-AVD game run delivered Start `0x00000008`, Cross `0x00004008`, D-pad Right `0x00000020` and Square `0x00008000` through the shared `sceCtrlReadBufferPositive` handler into checked guest memory. Start opened in-fight Pause and Cross resumed play. Panda's health fill shortened during Square input; repeatable combat effects and physical controller behavior remain unverified. |
 | Android virtual device | VERIFIED official emulator API 37 x86_64 / 16 KiB and API 35 x86_64 / 4 KiB: APK installation, Vulkan pixels, touch, virtual controller, navigation overlays, three Home/resume cycles and 30-second advancing-frame intervals; API 35 setup limitations documented |
 | Physical Android device | BLOCKED: no physical ARM64 device/controller attached; hardware GPU/input behavior unverified |
-| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The Windows hybrid reaches controlled Arcade Battle gameplay and pause. The latest Android APK executed two AOT functions with interpreter fallback, received Start/Cross/Right/Square and rendered profile, main menu, Arcade roster and a live Stage 1 match. Pause/resume worked, Panda's health fill declined during Square input, and Panda took the first round. Story Battle rendered its roster and Lars's narrative panel before a later no-frame interval. Full-match completion, repeatable combat, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
+| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The Windows hybrid reaches controlled Arcade Battle gameplay and pause. The latest Android APK executed two AOT functions with interpreter fallback, received Start/Cross/Right/Square and rendered profile, main menu, Arcade roster and a live Stage 1 match. Pause/resume worked, Panda's health fill declined during Square input, and Panda took the first round. Story Battle rendered its roster and Lars's narrative panel before a prolonged frame gap; frame counting later resumed. Full-match completion, repeatable combat, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
 | Ultrawide gameplay hooks / moveset packages | PLANNED; reference research only |
 
 Supported game-input identity is limited to the exact USA decrypted baseline.

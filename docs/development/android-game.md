@@ -8,8 +8,8 @@ Pause Screen, Cross resumed it, and Square input coincided with a persistent
 Panda health reduction. See
 [device evidence](../research/android-menu-arcade-2026-12-21.md). Round
 one completed with Panda taking the round and round two began. Android Story
-Battle then reached Lars's narrative panel before a prolonged no-frame
-interval. See the [Story boundary](../research/android-story-navigation-2026-12-21.md).
+Battle then reached Lars's narrative panel before a frame gap exceeding seven
+minutes; frame counting later resumed. See the [Story boundary](../research/android-story-navigation-2026-12-21.md).
 Full-match completion, sustained performance and physical ARM64 behavior
 remain unverified.
 

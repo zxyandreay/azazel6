@@ -15,7 +15,8 @@ physical ARM64 behavior remain open. See
 returned to the main menu from a second Arcade round, entered Story Battle,
 selected Lars and rendered his first narrative panel. Later Cross inputs
 reached the guest, but the panel did not visibly advance and a no-frame
-interval exceeded 426 seconds with the app process alive. Story combat and
+interval exceeded 426 seconds with the app process alive; frame counting
+subsequently resumed. Story combat and
 the cause of that stall remain open. See
 [Android Story evidence](../research/android-story-navigation-2026-12-21.md).
 

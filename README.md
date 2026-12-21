@@ -10,7 +10,8 @@ signed and installed; Milestones 003 and 004 remain in progress. The Android
 game reached profile creation, its main menu, Arcade Battle character select
 and a live Stage 1 Lars-versus-Panda match on an ARM64-translating emulator.
 Panda won the first round and a second round began. Android Story Battle
-reached Lars's first narrative panel but later stopped presenting frames.
+reached Lars's first narrative panel, then had a frame gap exceeding seven
+minutes before frame counting resumed.
 A controlled Windows hybrid run reached an actual Alisa-versus-Panda match.
 Story Battle also opens its roster and Lars narrative path on Windows.
 Long-session Android gameplay and physical ARM64 behavior remain unverified.** The APK
@@ -83,7 +84,7 @@ the [Android menu and Arcade evidence](docs/research/android-menu-arcade-2026-12
 - On Android, Story Battle opened from the main menu, showed its character
   roster and Lars's first narrative panel. Later Cross presses reached guest
   input, but the panel did not visibly advance; the run developed a prolonged
-  no-frame interval. See the
+  frame gap before frames resumed. See the
   [Android Story boundary](docs/research/android-story-navigation-2026-12-21.md).
 - An original crimson launcher mark and dark Android splash theme with
   condensed system text; game menus and artwork are unchanged.
@@ -101,7 +102,8 @@ Android combat remain unverified.
 **Current limits:** the latest Android run reaches live Arcade Battle,
 pause/resume and a completed first round, but the translated emulator is
 very slow and a full match has not been completed. Story Battle reaches
-Lars's first narrative panel but later stops presenting frames. Secure
+Lars's first narrative panel but later has a frame gap exceeding seven
+minutes, after which frame counting resumed. Secure
 profile saving and other Android game modes remain open. A player Square
 press coincided with measured Panda health loss; full combat controls still
 need repeatable tests.

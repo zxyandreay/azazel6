@@ -12,7 +12,7 @@ physical ARM64 GPU behavior and audio output remain open. See
 **VERIFIED, 2026-12-21 later Android navigation.** Panda took the first
 Arcade round, the game began round two, and the Pause Screen returned to the
 main menu. Story Battle's intro, character roster and Lars narrative panel
-rendered on Android; the later no-frame interval is documented in the
+rendered on Android; the later frame gap and resumed frame count are documented in the
 [Story boundary](../research/android-story-navigation-2026-12-21.md).
 
 **VERIFIED, 2026-12-15 Windows controlled fight rendering.** The exact-ISO

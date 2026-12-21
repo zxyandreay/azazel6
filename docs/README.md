@@ -19,7 +19,8 @@ game's checked PSP input buffer. Start opened the in-fight Pause Screen,
 Cross resumed play and Panda's health shortened during Square input.
 Panda then took the first round; the game started round two and returned
 to the main menu through Pause. Android Story Battle opened its roster and
-Lars's narrative panel, then developed a prolonged no-frame interval.
+Lars's narrative panel, then developed a frame gap exceeding seven minutes
+before frame counting resumed.
 An earlier hybrid APK rendered the game's opening logo. A later Windows run
 used checked Start/Cross/D-pad input to reach profile creation, the main menu,
 Arcade Battle character select and a live Alisa versus Panda match. Start
