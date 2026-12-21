@@ -7,8 +7,11 @@ roster and a live Stage 1 Lars-versus-Panda match. Start opened the in-fight
 Pause Screen, Cross resumed it, and Square input coincided with a persistent
 Panda health reduction. See
 [device evidence](../research/android-menu-arcade-2026-12-21.md). Round
-completion, sustained performance and physical ARM64 behavior remain
-unverified.
+one completed with Panda taking the round and round two began. Android Story
+Battle then reached Lars's narrative panel before a prolonged no-frame
+interval. See the [Story boundary](../research/android-story-navigation-2026-12-21.md).
+Full-match completion, sustained performance and physical ARM64 behavior
+remain unverified.
 
 This path uses pinned PortableKit's SDL Android activity, PSP interpreter,
 kernel, ISO mount, FFmpeg decoders and Vulkan renderer. The Android `libmain.so`

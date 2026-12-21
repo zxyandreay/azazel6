@@ -7,14 +7,22 @@ function. Start and Cross reached the guest PSP controller buffer. The game
 rendered profile creation, the main menu, Arcade character selection and a
 live Stage 1 Lars-versus-Panda match. Start opened the fight Pause Screen
 and Cross resumed it. Secure profile save mode 13 failed explicitly and the
-game continued with autosave off. Round completion, persistent saves and
+game continued with autosave off. Full-match completion, persistent saves and
 physical ARM64 behavior remain open. See
 [Android navigation evidence](../research/android-menu-arcade-2026-12-21.md).
+
+**VERIFIED, 2026-12-21 Android Story path and boundary.** The same run
+returned to the main menu from a second Arcade round, entered Story Battle,
+selected Lars and rendered his first narrative panel. Later Cross inputs
+reached the guest, but the panel did not visibly advance and a no-frame
+interval exceeded 426 seconds with the app process alive. Story combat and
+the cause of that stall remain open. See
+[Android Story evidence](../research/android-story-navigation-2026-12-21.md).
 
 **VERIFIED, 2026-12-21 Windows Story Battle path.** Checked D-pad and Cross
 samples entered Story Battle from the main menu, showed its character roster
 and opened Lars's story sequence. Cross advanced narrative dialogue. Story
-combat and Android Story mode verification remain open. See
+combat and Android Story combat verification remain open. See
 [Story Battle evidence](../research/story-battle-windows-2026-12-21.md).
 
 **VERIFIED, 2026-12-15 Windows menu and Arcade Battle.** Checked guest Start,

@@ -17,10 +17,13 @@ the actual main menu, Arcade Battle character selection and a live Stage 1
 Lars-versus-Panda match. Start, Cross, D-pad Right and Square reached the
 game's checked PSP input buffer. Start opened the in-fight Pause Screen,
 Cross resumed play and Panda's health shortened during Square input.
+Panda then took the first round; the game started round two and returned
+to the main menu through Pause. Android Story Battle opened its roster and
+Lars's narrative panel, then developed a prolonged no-frame interval.
 An earlier hybrid APK rendered the game's opening logo. A later Windows run
 used checked Start/Cross/D-pad input to reach profile creation, the main menu,
 Arcade Battle character select and a live Alisa versus Panda match. Start
-opened the in-fight pause menu. Android round completion, sustained performance
+opened the in-fight pause menu. Android full-match completion, sustained performance
 and physical ARM64 execution remain unverified. A subsequent Windows Story
 Battle run selected the mode, its character roster and Lars's narrative
 screens; Story combat has not been reached.
@@ -37,6 +40,7 @@ remains unverified. See
 [long-bound Android continuation](research/long-bound-input-shutdown-2026-12-14.md),
 plus [controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-15.md)
 and [Android Arcade navigation](research/android-menu-arcade-2026-12-21.md).
+See also the [Android Story boundary](research/android-story-navigation-2026-12-21.md).
 
 ## Project
 
@@ -93,6 +97,7 @@ and [Android Arcade navigation](research/android-menu-arcade-2026-12-21.md).
 - [Controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-15.md)
 - [Windows Story Battle navigation](research/story-battle-windows-2026-12-21.md)
 - [Android main menu and Arcade Battle navigation](research/android-menu-arcade-2026-12-21.md)
+- [Android Story Battle navigation and no-frame boundary](research/android-story-navigation-2026-12-21.md)
 - [Shared timer read and second native Tekken function](research/hot-aot-vtimer-read-2026-12-12.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)

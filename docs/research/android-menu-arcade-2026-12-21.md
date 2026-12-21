@@ -49,6 +49,10 @@ checked PSP controller reads included `0x00000008` for Start and
    arena, advancing timer, changing poses and health bars.
 8. The game's **Pause Screen** after a fresh Start press. Cross resumed the
    live match.
+9. A second round with both health bars reset, the timer back at 59 and one
+   illuminated round marker for Panda after the first round completed.
+   Start reopened Pause in round two, and the game's Return to Main Menu
+   option and unsaved-progress confirmation led back to the actual main menu.
 
 The profile save attempted `sceUtilitySavedata` mode 13
 (`MAKEDATASECURE`), which the pinned runtime explicitly rejected with
@@ -79,8 +83,8 @@ do not identify the move or prove that every subsequent press lands. A second
 Square press reached the guest again while Lars was knocked down; Panda's
 measured health fill stayed at 721. We do not count that press as a hit.
 
-**OPEN:** A completed round, repeatable attack/movement effects across
-multiple matches, other Android game modes, persistent saves, audio output
+**OPEN:** A completed full match, repeatable attack/movement effects across
+multiple matches, further Android game modes, persistent saves, audio output
 and physical ARM64 execution have not been verified. The translated emulator
 had intermittent 5–6 second wall-time frame gaps during loading and slow
 combat, so this run does not establish usable performance. The bounded
@@ -88,5 +92,5 @@ Windows hybrid separately rendered a live Arcade match and pause menu.
 
 The private app log and diagnostic frames are retained only under the ignored
 `local/android-game/story-mode-upgrade-2026-12-21/` directory. The next test
-is to verify repeatable combat and round completion, then navigate other
+is to verify repeatable combat and a completed full match, then continue other
 modes and address strict secure savedata mode 13 without fabricating a save.

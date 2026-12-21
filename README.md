@@ -9,6 +9,8 @@ must supply compatible files from their own game copy.
 signed and installed; Milestones 003 and 004 remain in progress. The Android
 game reached profile creation, its main menu, Arcade Battle character select
 and a live Stage 1 Lars-versus-Panda match on an ARM64-translating emulator.
+Panda won the first round and a second round began. Android Story Battle
+reached Lars's first narrative panel but later stopped presenting frames.
 A controlled Windows hybrid run reached an actual Alisa-versus-Panda match.
 Story Battle also opens its roster and Lars narrative path on Windows.
 Long-session Android gameplay and physical ARM64 behavior remain unverified.** The APK
@@ -64,8 +66,10 @@ the [Android menu and Arcade evidence](docs/research/android-menu-arcade-2026-12
   character select, Stage 1 VS loading and a live Lars-versus-Panda match.
   A virtual controller delivered Start, Cross, D-pad Right and Square to the
   game's `sceCtrl` buffer. Start opened Pause; Cross resumed the match.
-  Panda's visible health declined during Square input. Round completion and
-  repeatable full-match control remain unverified. See the
+  Panda's visible health declined during Square input. Full-match completion and
+  repeatable full-match control remain unverified. The first round later
+  completed with Panda taking a round; the game started round two and
+  returned to the main menu through Pause. See the
   [Android Arcade checkpoint](docs/research/android-menu-arcade-2026-12-21.md).
 - Windows exact-ISO title, profile, main-menu and Arcade Battle navigation:
   Start, Cross, D-pad and Square reached `user_main`'s checked PSP controller
@@ -76,6 +80,11 @@ the [Android menu and Arcade evidence](docs/research/android-menu-arcade-2026-12
   roster and Lars narrative panels in two bounded Windows hybrid runs. A Story
   fight has not been reached. See
   [Story Battle evidence](docs/research/story-battle-windows-2026-12-21.md).
+- On Android, Story Battle opened from the main menu, showed its character
+  roster and Lars's first narrative panel. Later Cross presses reached guest
+  input, but the panel did not visibly advance; the run developed a prolonged
+  no-frame interval. See the
+  [Android Story boundary](docs/research/android-story-navigation-2026-12-21.md).
 - An original crimson launcher mark and dark Android splash theme with
   condensed system text; game menus and artwork are unchanged.
 - A separate primary AOT research lane with bounded thread, display/VBLANK and
@@ -89,11 +98,13 @@ correct movie-player, ATRAC, GE and kernel behavior. Performance relative to
 PPSSPP is unmeasured. Physical Android hardware, game audio and sustained
 Android combat remain unverified.
 
-**Current limits:** the latest Android run reaches live Arcade Battle and
-pause/resume, but the translated emulator is very slow and a full round has
-not been completed. Secure profile saving and other Android game modes remain
-open. A player Square press coincided with measured Panda health loss; full
-combat controls still need repeatable tests.
+**Current limits:** the latest Android run reaches live Arcade Battle,
+pause/resume and a completed first round, but the translated emulator is
+very slow and a full match has not been completed. Story Battle reaches
+Lars's first narrative panel but later stops presenting frames. Secure
+profile saving and other Android game modes remain open. A player Square
+press coincided with measured Panda health loss; full combat controls still
+need repeatable tests.
 The primary AOT lane is maintained separately and still stops at a missing
 direct function. See [progress](docs/project/progress.md) and the
 [second-AOT continuation](docs/research/hot-aot-vtimer-read-2026-12-12.md).

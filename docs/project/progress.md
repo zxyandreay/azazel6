@@ -3,7 +3,8 @@
 **2026-12-21: Milestone 002 implemented; Milestones 003 and 004 in progress.**
 Windows Arcade Battle and pause are verified. Android reached the main menu,
 Arcade roster and a live Stage 1 Lars-versus-Panda match, including
-pause/resume and checked fight input. Round completion remains open. See
+pause/resume and checked fight input. Panda took the first round and the
+second began; full-match completion remains open. See
 [current checkpoint](../milestones/003-boot-sequence.md),
 [foundation evidence](../milestones/001-project-foundation.md) and
 [next milestones](roadmap.md).
@@ -55,6 +56,15 @@ health fill declined during Square input. Repeated multi-second frame gaps
 make sustained performance an open question. Secure profile saving still
 fails explicitly at mode 13. See
 [Android Arcade evidence](../research/android-menu-arcade-2026-12-21.md).
+
+Panda subsequently took the first Android Arcade round, and the game began
+round two with reset health and timer. Pause returned to the main menu through
+the game's unsaved-progress confirmation. Story Battle then opened its intro,
+character roster and Lars's first narrative panel. Several Cross presses
+reached guest input, but the panel did not visibly advance. The app remained
+alive while the frame watchdog reported more than 426 seconds without a new
+frame after frame 4339. See
+[Android Story boundary](../research/android-story-navigation-2026-12-21.md).
 
 Two further bounded Windows hybrid runs selected Story Battle from the main
 menu. One reached its character roster and the other confirmed Lars and
@@ -109,13 +119,13 @@ See [timeline evidence](../research/frame-timeline-2026-12-14.md).
 | Full exploratory generation | VERIFIED 1,015 local units; not fully compiled |
 | Native entry execution | VERIFIED 1,134 reviewed roots / 65,487 words. Calendar/libc time, checked virtual paths, callback targets, bounded cache writebacks, mode-zero volatile-memory try-lock, fixed system-language query, two exact-site `vi2uc.q` conversions and three scoped AV module requests execute. Guest-written callback and object vtable targets have exact source guards. Further inspected direct helpers and an object-update chain execute after the checked sibling tails. The next stop is missing direct function `0x0886546C`. One VBLANK controller read, sixteen display frames, fifteen GE lists and zero nonblack pixels. See [continuation evidence](../research/startup-vtables-2026-11-18.md#following-direct-helper-and-object-update). |
 | Exception boundaries | VERIFIED 55 generated BREAK sites retain terminal stops; no exception delivery or syscall fallback |
-| Android ARM64 build | VERIFIED framework, math, startup HLE and expanded primary entry probe compiled/linked; the two-function hybrid APK built, signed, installed and executed the native entry and hot function once each with interpreter fallback under x86_64 ARM64 translation. The current APK rendered menu, roster and live 3D Arcade Battle pixels. Full-round behavior and physical ARM64 remain unverified. |
+| Android ARM64 build | VERIFIED framework, math, startup HLE and expanded primary entry probe compiled/linked; the two-function hybrid APK built, signed, installed and executed the native entry and hot function once each with interpreter fallback under x86_64 ARM64 translation. The current APK rendered menu, roster and live 3D Arcade Battle pixels; Panda took one round and round two began. Full-match behavior and physical ARM64 remain unverified. |
 | Linux execution | VERIFIED startup-object, fixed-pool, language and event-flag checkpoints passed hosted CI |
 | Android host APK | VERIFIED synthetic SDL/Vulkan probe and separate signed ARM64 genuine hybrid APK. The latest device-tested package includes shared movie-player PTS, checked virtual-timer setup/stop/read, ATRAC query and two exact Tekken native AOT functions with interpreter, ISO, FFmpeg, Vulkan and pinned fallback font. On an API 37 x86_64 AVD with ARM64 translation and 3 GiB guest RAM it revalidated the inputs, logged `native_aot_entry_calls=1` and `native_hot_aot_calls=1`, and rendered the actual main menu, Arcade roster and live Stage 1 match. The launcher has an original crimson mark, dark splash and condensed system text. Physical ARM64 remains untested. See [Android Arcade navigation](../research/android-menu-arcade-2026-12-21.md). |
 | Host input | VERIFIED synthetic touch identity, stock coordinate and analog contracts; SDL gamepad/touch adapter compiled. A translated-AVD game run delivered Start `0x00000008`, Cross `0x00004008`, D-pad Right `0x00000020` and Square `0x00008000` through the shared `sceCtrlReadBufferPositive` handler into checked guest memory. Start opened in-fight Pause and Cross resumed play. Panda's health fill shortened during Square input; repeatable combat effects and physical controller behavior remain unverified. |
 | Android virtual device | VERIFIED official emulator API 37 x86_64 / 16 KiB and API 35 x86_64 / 4 KiB: APK installation, Vulkan pixels, touch, virtual controller, navigation overlays, three Home/resume cycles and 30-second advancing-frame intervals; API 35 setup limitations documented |
 | Physical Android device | BLOCKED: no physical ARM64 device/controller attached; hardware GPU/input behavior unverified |
-| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The Windows hybrid reaches controlled Arcade Battle gameplay and pause. The latest Android APK executed two AOT functions with interpreter fallback, received Start/Cross/Right/Square and rendered profile, main menu, Arcade roster and a live Stage 1 match. Pause/resume worked and Panda's health fill declined during Square input. Round completion, repeatable combat, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
+| Game boot/combat/graphics/audio/input | The PortableKit hybrid rendered the Bandai Namco Games opening logo on Windows and an earlier Android package. The Windows hybrid reaches controlled Arcade Battle gameplay and pause. The latest Android APK executed two AOT functions with interpreter fallback, received Start/Cross/Right/Square and rendered profile, main menu, Arcade roster and a live Stage 1 match. Pause/resume worked, Panda's health fill declined during Square input, and Panda took the first round. Story Battle rendered its roster and Lars's narrative panel before a later no-frame interval. Full-match completion, repeatable combat, audio output and physical guest controls remain unverified. The primary AOT lane still stops at a missing direct function. |
 | Ultrawide gameplay hooks / moveset packages | PLANNED; reference research only |
 
 Supported game-input identity is limited to the exact USA decrypted baseline.
