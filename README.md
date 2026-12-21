@@ -6,21 +6,24 @@ functions ahead of time and uses a PSP interpreter for uncovered code. Users
 must supply compatible files from their own game copy.
 
 **Status (2026-12-21): a genuine hybrid Android ARM64 debug APK is built,
-signed and installed; Milestones 003 and 004 remain in progress. A controlled
-Windows hybrid run reached the main menu, Arcade Battle character select and
-an actual Alisa versus Panda match. Story Battle also opens its roster and
-Lars narrative path. Android menus and gameplay are unverified.** The APK
+signed and installed; Milestones 003 and 004 remain in progress. The Android
+game reached profile creation, its main menu, Arcade Battle character select
+and a live Stage 1 Lars-versus-Panda match on an ARM64-translating emulator.
+A controlled Windows hybrid run reached an actual Alisa-versus-Panda match.
+Story Battle also opens its roster and Lars narrative path on Windows.
+Long-session Android gameplay and physical ARM64 behavior remain unverified.** The APK
 links two reviewed Tekken 6 USA functions as ARM64 code into the shared
 PortableKit interpreter, PSP kernel, ISO, FFmpeg and Vulkan runtime. It
 contains no game files. On an x86_64 emulator with ARM64 translation and 3 GiB
 guest RAM, the latest APK validated the exact game input, executed the native
-entry and second hot function once each, and continued past the previous
-100,000-dispatch guard to 75.9 seconds of guest time under a finite
-4-billion-dispatch cap. A controller test also delivered Cross into the game's
-checked PSP input buffer. An earlier hybrid APK rendered the actual Bandai Namco
-Games opening logo on the same translated emulator. Neither run establishes
-physical ARM64 device behavior or Android title-screen boot. See the
-[latest hybrid continuation](docs/research/long-bound-input-shutdown-2026-12-14.md).
+entry and second hot function once each, and continued through the menu and
+Arcade roster and live fight with interpreter fallback. Virtual Start, Cross,
+D-pad Right and Square reached the game's checked PSP input buffer. Start
+opened the in-fight Pause Screen; Cross resumed play. Panda's health bar
+shortened during a Square press. An earlier hybrid APK rendered the actual
+Bandai Namco Games opening logo on the same translated emulator. No run
+establishes physical ARM64 device behavior or sustained playable performance. See
+the [Android menu and Arcade evidence](docs/research/android-menu-arcade-2026-12-21.md).
 
 ## What works
 
@@ -57,10 +60,13 @@ physical ARM64 device behavior or Android title-screen boot. See the
 - A signed Android ARM64 hybrid debug APK with exact input checks, strict HLE,
   FFmpeg decoding, Vulkan rendering and a pinned fallback CJK font. Both AOT
   counters and interpreter fallback ran on a 3 GiB ARM64-translating x86_64
-  emulator. The current build has a finite 4-billion-dispatch bound and
-  advanced beyond the old 100,000 guard. A virtual Cross button reached the
-  game's `sceCtrl` buffer. A later device capture was black; Android post-movie
-  graphics and current-PTS execution remain unverified.
+  emulator. The game rendered profile creation, the main menu, Arcade Battle
+  character select, Stage 1 VS loading and a live Lars-versus-Panda match.
+  A virtual controller delivered Start, Cross, D-pad Right and Square to the
+  game's `sceCtrl` buffer. Start opened Pause; Cross resumed the match.
+  Panda's visible health declined during Square input. Round completion and
+  repeatable full-match control remain unverified. See the
+  [Android Arcade checkpoint](docs/research/android-menu-arcade-2026-12-21.md).
 - Windows exact-ISO title, profile, main-menu and Arcade Battle navigation:
   Start, Cross, D-pad and Square reached `user_main`'s checked PSP controller
   buffer. D-pad changed the character selection; Start opened the in-fight
@@ -80,14 +86,14 @@ physical ARM64 device behavior or Android title-screen boot. See the
 
 The long-term product is a dedicated Android application. Startup still needs
 correct movie-player, ATRAC, GE and kernel behavior. Performance relative to
-PPSSPP is unmeasured. Physical Android hardware, game audio, Android title
-screen and Android gameplay remain unverified.
+PPSSPP is unmeasured. Physical Android hardware, game audio and sustained
+Android combat remain unverified.
 
-**Current limits:** the latest tested Android run reached 75.9 seconds of
-guest time before an intentional smoke-test stop, still before title boot.
-The longer Windows hybrid reaches Arcade Battle gameplay, but secure profile
-saving and tested player combat actions remain open. The tested Android package
-has not reached this Windows checkpoint.
+**Current limits:** the latest Android run reaches live Arcade Battle and
+pause/resume, but the translated emulator is very slow and a full round has
+not been completed. Secure profile saving and other Android game modes remain
+open. A player Square press coincided with measured Panda health loss; full
+combat controls still need repeatable tests.
 The primary AOT lane is maintained separately and still stops at a missing
 direct function. See [progress](docs/project/progress.md) and the
 [second-AOT continuation](docs/research/hot-aot-vtimer-read-2026-12-12.md).

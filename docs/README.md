@@ -12,16 +12,18 @@ Reviewed 2026-12-21. Evidence labels apply to individual claims:
 Tekken 6 AOT functions and an interpreter fallback. The latest package
 installed and executed both native functions once each plus interpreter
 fallback beyond the previous 100,000-dispatch bound on an ARM64-translating
-x86_64 emulator. It reached 75.9 seconds guest time under a finite long-run
-cap before an intentional test stop. A virtual Cross button reached the
-game's checked PSP input buffer, while a later device capture was black.
+x86_64 emulator. The current device run continued through profile creation,
+the actual main menu, Arcade Battle character selection and a live Stage 1
+Lars-versus-Panda match. Start, Cross, D-pad Right and Square reached the
+game's checked PSP input buffer. Start opened the in-fight Pause Screen,
+Cross resumed play and Panda's health shortened during Square input.
 An earlier hybrid APK rendered the game's opening logo. A later Windows run
 used checked Start/Cross/D-pad input to reach profile creation, the main menu,
 Arcade Battle character select and a live Alisa versus Panda match. Start
-opened the in-fight pause menu. Android menus, combat and physical ARM64
-execution remain unverified. A subsequent Windows Story Battle run selected
-the mode, its character roster and Lars's narrative screens; Story combat
-has not been reached.
+opened the in-fight pause menu. Android round completion, sustained performance
+and physical ARM64 execution remain unverified. A subsequent Windows Story
+Battle run selected the mode, its character roster and Lars's narrative
+screens; Story combat has not been reached.
 The later Windows hybrid passes movie Stop/Delete, a checked virtual-timer
 operation and an ATRAC second-buffer query. It renders a character scene,
 then later 3D fight scenes with `GAME OVER` text. The profile passes checked
@@ -33,7 +35,8 @@ remains unverified. See
 [progress](project/progress.md),
 [second-AOT continuation](research/hot-aot-vtimer-read-2026-12-12.md) and
 [long-bound Android continuation](research/long-bound-input-shutdown-2026-12-14.md),
-plus [controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-15.md).
+plus [controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-15.md)
+and [Android Arcade navigation](research/android-menu-arcade-2026-12-21.md).
 
 ## Project
 
@@ -89,6 +92,7 @@ plus [controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-1
 - [Title prompt and guest controller input](research/title-input-2026-12-15.md)
 - [Controlled Windows Arcade Battle](research/arcade-battle-windows-2026-12-15.md)
 - [Windows Story Battle navigation](research/story-battle-windows-2026-12-21.md)
+- [Android main menu and Arcade Battle navigation](research/android-menu-arcade-2026-12-21.md)
 - [Shared timer read and second native Tekken function](research/hot-aot-vtimer-read-2026-12-12.md)
 - [Startup mutex ownership](research/mutexes.md)
 - [Bounded semaphore signaling and deletion](research/semaphores.md)

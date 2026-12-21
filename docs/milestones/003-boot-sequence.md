@@ -1,9 +1,20 @@
 # Milestone 003: boot sequence
 
+**VERIFIED, 2026-12-21 Android menu and Arcade loading.** The signed genuine
+ARM64 hybrid APK installed on an x86_64 AVD with ARM64 translation, validated
+the exact ISO and ELF, and logged one native call to each reviewed Tekken
+function. Start and Cross reached the guest PSP controller buffer. The game
+rendered profile creation, the main menu, Arcade character selection and a
+live Stage 1 Lars-versus-Panda match. Start opened the fight Pause Screen
+and Cross resumed it. Secure profile save mode 13 failed explicitly and the
+game continued with autosave off. Round completion, persistent saves and
+physical ARM64 behavior remain open. See
+[Android navigation evidence](../research/android-menu-arcade-2026-12-21.md).
+
 **VERIFIED, 2026-12-21 Windows Story Battle path.** Checked D-pad and Cross
 samples entered Story Battle from the main menu, showed its character roster
 and opened Lars's story sequence. Cross advanced narrative dialogue. Story
-combat and Android menus remain open. See
+combat and Android Story mode verification remain open. See
 [Story Battle evidence](../research/story-battle-windows-2026-12-21.md).
 
 **VERIFIED, 2026-12-15 Windows menu and Arcade Battle.** Checked guest Start,

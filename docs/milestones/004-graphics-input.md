@@ -1,11 +1,20 @@
 # Milestone 004: graphics and input
 
+**VERIFIED, 2026-12-21 Android menu rendering.** The actual game rendered its
+profile flow, main menu, Arcade character roster and a live Stage 1 match on
+a translated x86_64 AVD running the signed ARM64 hybrid APK. Start, Cross,
+D-pad Right and Square were observed at the game's PSP controller read.
+Start opened Pause; Cross resumed gameplay; Panda's measured health fill
+declined during Square input. Round completion, repeatable combat controls,
+physical ARM64 GPU behavior and audio output remain open. See
+[Android Arcade evidence](../research/android-menu-arcade-2026-12-21.md).
+
 **VERIFIED, 2026-12-15 Windows controlled fight rendering.** The exact-ISO
 hybrid showed actual main-menu and character-select transitions followed by
 Alisa versus Panda in Arcade Battle Stage 1. The match timer and health
 changed, and Start opened the fight pause screen. Square reached the guest
-input buffer, but its causal combat effect is unverified. Android game menus
-and fight rendering remain open. See
+input buffer, but its causal combat effect is unverified. The later Android
+device run above now verifies game menus and fight rendering. See
 [Arcade Battle evidence](../research/arcade-battle-windows-2026-12-15.md).
 
 **VERIFIED 2026-12-02 Android shell and startup:** the hybrid APK's original
